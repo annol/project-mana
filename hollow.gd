@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum State { IDLE, CHASE, ATTACK }
+enum State { IDLE, CHASE, ATTACK, SEARCH, PATROL }
 
 @export var player: CharacterBody3D
 @export var max_health: int = 100
@@ -10,17 +10,44 @@ enum State { IDLE, CHASE, ATTACK }
 @export var attack_damage: int = 10
 @export var attack_cooldown: float = 1.0
 @export var damage_number_scene: PackedScene
+@onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
+@export var search_duration: float = 6.0
+@export var search_radius: float = 3.0
+@export var search_speed: float = 1.8
+@export var patrol_route: Node3D
+@export var patrol_speed: float = 1.5
+@export var patrol_wait_duration: float = 2.0
+@export var memory_duration: float = 5.0
 
+var last_known_position: Vector3
+var memory_timer: float = 0.0
+var path_update_timer: float = 0.0
 var attack_timer: float = 0.0
 var health: int
 var current_state: State = State.IDLE
+var search_timer: float = 0.0
+var search_target: Vector3
+var patrol_points: Array[Vector3] = []
+var patrol_index: int = 0
+var patrol_wait_timer: float = 0.0
+var patrol_target_set: bool = false
 
 func _ready() -> void:
 	health = max_health
+	if patrol_route != null:
+		for point in patrol_route.get_children():
+			if point is Marker3D:
+				patrol_points.append(point.global_position)
+
+	if not patrol_points.is_empty():
+		current_state = State.PATROL
 
 func _physics_process(delta: float) -> void:
-	
+	search_timer = maxf(search_timer - delta, 0.0)
+	memory_timer = maxf(memory_timer - delta, 0.0)
+	path_update_timer = maxf(path_update_timer - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
+	patrol_wait_timer = maxf(patrol_wait_timer - delta, 0.0)
 	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -38,20 +65,56 @@ func _physics_process(delta: float) -> void:
 				chase_player()
 			State.ATTACK:
 				attack_player()
+			State.SEARCH:
+				search_area()
+			State.PATROL:
+				patrol()
 
 	move_and_slide()
 
 func update_state() -> void:
-	var distance = global_position.distance_to(
-		player.global_position
-	)
-
-	if distance > detection_range or not can_see_player():
+	if player.is_dead:
 		current_state = State.IDLE
-	elif distance <= attack_range:
-		current_state = State.ATTACK
+		memory_timer = 0.0
+		search_timer = 0.0
+		return
+
+	var distance = global_position.distance_to(player.global_position)
+
+	if distance <= detection_range and can_see_player():
+		last_known_position = player.global_position
+		memory_timer = memory_duration
+		search_timer = 0.0
+		patrol_target_set = false
+		patrol_wait_timer = 0.0
+
+		if distance <= attack_range:
+			current_state = State.ATTACK
+		else:
+			if current_state != State.CHASE:
+				path_update_timer = 0.0
+			current_state = State.CHASE
+
+		return
+
+	if current_state == State.SEARCH:
+		if search_timer <= 0.0:
+			resume_patrol()
+		return
+
+	if current_state == State.CHASE or current_state == State.ATTACK:
+		var distance_to_last_position = global_position.distance_to(last_known_position)
+
+		if memory_timer <= 0.0 or distance_to_last_position <= 0.5:
+			start_search()
+		else:
+			current_state = State.CHASE
+		return
+
+	if not patrol_points.is_empty():
+		current_state = State.PATROL
 	else:
-		current_state = State.CHASE
+		current_state = State.IDLE
 
 func can_see_player() -> bool:
 	var origin = global_position + Vector3.UP * 1.5
@@ -68,7 +131,18 @@ func can_see_player() -> bool:
 	return result.is_empty()
 
 func chase_player() -> void:
-	var direction = player.global_position - global_position
+	if NavigationServer3D.map_get_iteration_id(navigation_agent.get_navigation_map()) == 0:
+		return
+
+	if path_update_timer <= 0.0:
+		navigation_agent.target_position = last_known_position
+		path_update_timer = 0.2
+
+	if navigation_agent.is_navigation_finished():
+		return
+
+	var next_position = navigation_agent.get_next_path_position()
+	var direction = next_position - global_position
 	direction.y = 0.0
 
 	if direction.length() < 0.01:
@@ -118,3 +192,97 @@ func show_damage_number(amount: int) -> void:
 	)
 
 	get_tree().current_scene.add_child(damage_number)
+
+func start_search() -> void:
+	current_state = State.SEARCH
+	search_timer = search_duration
+	memory_timer = 0.0
+
+	pick_search_target()
+
+
+func pick_search_target() -> void:
+	var random_offset = Vector3(
+		randf_range(-search_radius, search_radius),
+		0.0,
+		randf_range(-search_radius, search_radius)
+	)
+
+	var candidate = last_known_position + random_offset
+
+	search_target = NavigationServer3D.map_get_closest_point(
+		navigation_agent.get_navigation_map(),
+		candidate
+	)
+
+	navigation_agent.target_position = search_target
+
+
+func search_area() -> void:
+	if NavigationServer3D.map_get_iteration_id(navigation_agent.get_navigation_map()) == 0:
+		return
+
+	var next_position = navigation_agent.get_next_path_position()
+
+	if navigation_agent.is_navigation_finished():
+		pick_search_target()
+		return
+
+	var direction = next_position - global_position
+	direction.y = 0.0
+
+	if direction.length() < 0.01:
+		return
+
+	direction = direction.normalized()
+
+	velocity.x = direction.x * search_speed
+	velocity.z = direction.z * search_speed
+
+	look_at(global_position + direction, Vector3.UP)
+	
+func patrol() -> void:
+	if patrol_points.is_empty():
+		return
+
+	if NavigationServer3D.map_get_iteration_id(navigation_agent.get_navigation_map()) == 0:
+		return
+
+	if patrol_wait_timer > 0.0:
+		return
+
+	if not patrol_target_set:
+		navigation_agent.target_position = patrol_points[patrol_index]
+		patrol_target_set = true
+
+	var next_position = navigation_agent.get_next_path_position()
+
+	if navigation_agent.is_navigation_finished():
+		patrol_wait_timer = patrol_wait_duration
+		patrol_index = (patrol_index + 1) % patrol_points.size()
+		patrol_target_set = false
+		return
+
+	var direction = next_position - global_position
+	direction.y = 0.0
+
+	if direction.length() < 0.01:
+		return
+
+	direction = direction.normalized()
+
+	velocity.x = direction.x * patrol_speed
+	velocity.z = direction.z * patrol_speed
+
+	look_at(global_position + direction, Vector3.UP)
+
+func resume_patrol() -> void:
+	memory_timer = 0.0
+	search_timer = 0.0
+	patrol_target_set = false
+	patrol_wait_timer = 0.0
+
+	if patrol_points.is_empty():
+		current_state = State.IDLE
+	else:
+		current_state = State.PATROL

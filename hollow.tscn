@@ -28,3 +28,8 @@ shape = SubResource("CapsuleShape3D_w3mhk")
 
 [node name="EnemyHealthBar" parent="." unique_id=887678537 instance=ExtResource("2_hoa7u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=816554686]
+path_desired_distance = 0.4
+target_desired_distance = 0.3
+path_max_distance = 2.01
