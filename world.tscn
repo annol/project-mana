@@ -10,8 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://rjdehewyolh4" path="res://hud.tscn" id="8_gbfbk"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_gbfbk"]
-vertices = PackedVector3Array(-5.75, 0.4, -2.75, -4.75, 0.4, -3, -3, 0.4, -4.75, -2.75, 0.4, -5.75, -1.5, 0.4, -14.5, -14.5, 0.4, -14.5, -14.5, 0.4, -1.5, -5.75, 0.4, -1.25, -1.25, 0.4, -5.75, 1.5, 0.4, -5.75, 1.75, 0.4, -14.5, 0.5, 0.4, -4.25, 0.5, 0.4, -3, 1.25, 0.4, -3, 3.25, 0.4, -4.5, 3, 0.4, -5.75, 5.5, 0.4, -3, 14.5, 0.4, -1.5, 14.5, 0.4, -14.5, 1.5, 0.4, -2.5, 4.25, 0.4, -2.5, 4.5, 0.4, -3, 5.75, 0.4, -1.25, -0.5, 0.4, -2.75, -2.75, 0.4, -4.25, 3, 0.4, 4.25, 3.25, 0.4, 4.75, 4.75, 0.4, 3.25, 4.25, 0.4, 3, 1.25, 0.4, -1, -4.25, 0.4, 3, -4.75, 0.4, 3.25, -3, 0.4, 4.75, -2.75, 0.4, 4.25, -4.25, 0.4, -2.75, -0.25, 0.4, -1, -14.5, 0.4, 1.75, -5.75, 0.4, 1.5, 5.75, 0.4, 1.5, 14.5, 0.4, 1.75, -2.75, 0.4, 5.75, -5.75, 0.4, 3, -14.5, 0.4, 14.5, -1.5, 0.4, 14.5, -1.25, 0.4, 5.75, 3, 0.4, 5.75, 5.75, 0.4, 3, 1.75, 0.4, 14.5, 14.5, 0.4, 14.5, 1.5, 0.4, 5.75)
-polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(2, 0, 3), PackedInt32Array(3, 0, 6), PackedInt32Array(3, 6, 4), PackedInt32Array(4, 6, 5), PackedInt32Array(0, 7, 6), PackedInt32Array(4, 8, 3), PackedInt32Array(8, 4, 9), PackedInt32Array(9, 4, 10), PackedInt32Array(12, 11, 13), PackedInt32Array(13, 11, 14), PackedInt32Array(14, 15, 16), PackedInt32Array(16, 15, 10), PackedInt32Array(16, 10, 17), PackedInt32Array(17, 10, 18), PackedInt32Array(21, 20, 14), PackedInt32Array(14, 20, 19), PackedInt32Array(14, 19, 13), PackedInt32Array(17, 22, 16), PackedInt32Array(15, 9, 10), PackedInt32Array(16, 21, 14), PackedInt32Array(12, 23, 11), PackedInt32Array(11, 23, 24), PackedInt32Array(28, 27, 25), PackedInt32Array(25, 27, 26), PackedInt32Array(19, 20, 29), PackedInt32Array(29, 20, 28), PackedInt32Array(33, 32, 30), PackedInt32Array(30, 32, 31), PackedInt32Array(23, 35, 24), PackedInt32Array(24, 35, 34), PackedInt32Array(34, 35, 30), PackedInt32Array(34, 1, 24), PackedInt32Array(24, 1, 2), PackedInt32Array(28, 25, 29), PackedInt32Array(29, 25, 35), PackedInt32Array(35, 25, 33), PackedInt32Array(35, 33, 30), PackedInt32Array(37, 36, 7), PackedInt32Array(7, 36, 6), PackedInt32Array(22, 17, 38), PackedInt32Array(38, 17, 39), PackedInt32Array(31, 32, 40), PackedInt32Array(31, 40, 41), PackedInt32Array(41, 40, 43), PackedInt32Array(41, 43, 36), PackedInt32Array(36, 43, 42), PackedInt32Array(40, 44, 43), PackedInt32Array(36, 37, 41), PackedInt32Array(45, 26, 27), PackedInt32Array(27, 46, 45), PackedInt32Array(45, 46, 39), PackedInt32Array(45, 39, 47), PackedInt32Array(47, 39, 48), PackedInt32Array(47, 49, 45), PackedInt32Array(46, 38, 39), PackedInt32Array(44, 49, 43), PackedInt32Array(43, 49, 47)]
+vertices = PackedVector3Array(-5.75, 0.4, -2.75, -4.75, 0.4, -3, -3, 0.4, -4.75, -2.75, 0.4, -5.75, -1.5, 0.4, -14.5, -14.5, 0.4, -14.5, -14.5, 0.4, -1.5, -5.75, 0.4, -1.25, -1.25, 0.4, -5.75, 1.5, 0.4, -5.75, 1.75, 0.4, -14.5, 3.5, 0.4, -2.75, 3.5, 0.4, -1.75, 4.25, 0.4, -1.75, 4.25, 0.4, -2.75, 3.25, 0.4, -5.5, 5.5, 0.4, -3, 14.5, 0.4, -1.5, 14.5, 0.4, -14.5, 3.25, 0.4, -4.5, 2.25, 0.4, -4.25, 2.5, 0.4, -3, 5.75, 0.4, -1.25, 3.25, 0.4, -1, 4.25, 0.4, 3, 1.5, 0.4, -2.75, -2.75, 0.4, -4.25, 3, 0.4, 4.25, 3.25, 0.4, 4.75, 4.75, 0.4, 3.25, 1.5, 0.4, -1.25, -4.25, 0.4, 3, -4.75, 0.4, 3.25, -3, 0.4, 4.75, -2.75, 0.4, 4.25, -4.25, 0.4, -2.75, -14.5, 0.4, 1.75, -5.75, 0.4, 1.5, 5.75, 0.4, 1.5, 14.5, 0.4, 1.75, -2.75, 0.4, 5.75, -5.75, 0.4, 3, -14.5, 0.4, 14.5, -1.5, 0.4, 14.5, -1.25, 0.4, 5.75, 3, 0.4, 5.75, 5.75, 0.4, 3, 1.75, 0.4, 14.5, 14.5, 0.4, 14.5, 1.5, 0.4, 5.75)
+polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(2, 0, 3), PackedInt32Array(3, 0, 6), PackedInt32Array(3, 6, 4), PackedInt32Array(4, 6, 5), PackedInt32Array(0, 7, 6), PackedInt32Array(4, 8, 3), PackedInt32Array(8, 4, 9), PackedInt32Array(9, 4, 10), PackedInt32Array(14, 13, 11), PackedInt32Array(11, 13, 12), PackedInt32Array(16, 15, 17), PackedInt32Array(17, 15, 10), PackedInt32Array(17, 10, 18), PackedInt32Array(20, 19, 21), PackedInt32Array(21, 19, 11), PackedInt32Array(17, 22, 16), PackedInt32Array(14, 11, 16), PackedInt32Array(16, 11, 19), PackedInt32Array(16, 19, 15), PackedInt32Array(15, 9, 10), PackedInt32Array(12, 13, 23), PackedInt32Array(23, 13, 24), PackedInt32Array(21, 25, 20), PackedInt32Array(20, 25, 26), PackedInt32Array(24, 29, 27), PackedInt32Array(27, 29, 28), PackedInt32Array(23, 24, 30), PackedInt32Array(30, 24, 27), PackedInt32Array(34, 33, 31), PackedInt32Array(31, 33, 32), PackedInt32Array(26, 25, 30), PackedInt32Array(35, 1, 26), PackedInt32Array(26, 1, 2), PackedInt32Array(26, 30, 35), PackedInt32Array(35, 30, 31), PackedInt32Array(31, 30, 34), PackedInt32Array(34, 30, 27), PackedInt32Array(37, 36, 7), PackedInt32Array(7, 36, 6), PackedInt32Array(22, 17, 38), PackedInt32Array(38, 17, 39), PackedInt32Array(32, 33, 40), PackedInt32Array(32, 40, 41), PackedInt32Array(41, 40, 43), PackedInt32Array(41, 43, 36), PackedInt32Array(36, 43, 42), PackedInt32Array(40, 44, 43), PackedInt32Array(36, 37, 41), PackedInt32Array(45, 28, 29), PackedInt32Array(29, 46, 45), PackedInt32Array(45, 46, 39), PackedInt32Array(45, 39, 47), PackedInt32Array(47, 39, 48), PackedInt32Array(47, 49, 45), PackedInt32Array(46, 38, 39), PackedInt32Array(44, 49, 43), PackedInt32Array(43, 49, 47)]
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 4294901761
 agent_height = 2.0
@@ -40,15 +40,19 @@ shape = SubResource("BoxShape3D_w3mhk")
 
 [node name="Wall1" parent="NavigationRegion" unique_id=1286627764 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -5)
+collision_layer = 3
 
 [node name="Wall2" parent="NavigationRegion" unique_id=1507915591 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0.1, 0)
+collision_layer = 3
 
 [node name="Wall3" parent="NavigationRegion" unique_id=277148728 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0.1, 0)
+collision_layer = 3
 
 [node name="Wall4" parent="NavigationRegion" unique_id=454159097 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
+collision_layer = 3
 
 [node name="TrainingDummy" parent="NavigationRegion" unique_id=863780124 instance=ExtResource("6_dwbse")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.510515, 0.1, -2)
@@ -77,6 +81,7 @@ patrol_route = NodePath("../HollowPatrol")
 [node name="FogOfWar" type="MeshInstance3D" parent="." unique_id=589399288 node_paths=PackedStringArray("player")]
 script = ExtResource("5_036b0")
 player = NodePath("../Player")
+view_distance = 40.0
 
 [node name="VisibilityTest" type="MeshInstance3D" parent="." unique_id=476444728 node_paths=PackedStringArray("observer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -7)

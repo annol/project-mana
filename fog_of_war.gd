@@ -6,6 +6,7 @@ extends MeshInstance3D
 @export var fog_distance: float = 60.0
 @export var eye_height: float = 1.5
 @export var fog_height: float = 0.12
+@export_flags_3d_physics var vision_mask: int = 2
 
 var fog_mesh := ImmediateMesh.new()
 var fog_material := StandardMaterial3D.new()
@@ -44,6 +45,8 @@ func update_fog() -> void:
 
 		query.exclude = [player.get_rid()]
 
+		query.collision_mask = vision_mask
+		
 		var result = space_state.intersect_ray(query)
 
 		if not result.is_empty():

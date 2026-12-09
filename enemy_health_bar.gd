@@ -1,13 +1,13 @@
 extends Node3D
 
 @export var hide_when_full: bool = true
+@export var target: Node3D
 
 @onready var fill: MeshInstance3D = $Fill
 
-var target: Node3D
-
 func _ready() -> void:
-	target = get_parent()
+	if not is_instance_valid(target):
+		target = get_parent()
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(target):

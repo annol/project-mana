@@ -11,6 +11,7 @@ enum State { IDLE, CHASE, ATTACK, SEARCH, PATROL }
 @export var attack_cooldown: float = 1.0
 @export var damage_number_scene: PackedScene
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var visuals: VisibilityObject = $Visuals
 @export var search_duration: float = 6.0
 @export var search_radius: float = 3.0
 @export var search_speed: float = 1.8
@@ -34,6 +35,10 @@ var patrol_target_set: bool = false
 
 func _ready() -> void:
 	health = max_health
+
+	visuals.observer = player
+	visuals.target_body = self
+	
 	if patrol_route != null:
 		for point in patrol_route.get_children():
 			if point is Marker3D:
@@ -178,6 +183,9 @@ func attack_player() -> void:
 	attack_timer = attack_cooldown
 
 func show_damage_number(amount: int) -> void:
+	if not visuals.is_visible_in_tree():
+		return
+
 	if damage_number_scene == null:
 		return
 
