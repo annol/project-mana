@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://3ux23dwdq014"]
+
+[ext_resource type="Script" uid="uid://buf0x47fxbxxt" path="res://hollow.gd" id="1_dxyoh"]
+[ext_resource type="PackedScene" uid="uid://c8trfdyctpu2u" path="res://enemy_health_bar.tscn" id="2_hoa7u"]
+[ext_resource type="PackedScene" uid="uid://cxgc0jn1yye1j" path="res://damage_number.tscn" id="2_mfol6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
+albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
+material = SubResource("StandardMaterial3D_y6m5f")
+radius = 0.45
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w3mhk"]
+radius = 0.45
+
+[node name="Hollow" type="CharacterBody3D" unique_id=745113003]
+script = ExtResource("1_dxyoh")
+damage_number_scene = ExtResource("2_mfol6")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=447648434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CapsuleMesh_w3mhk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1043167870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_w3mhk")
+
+[node name="EnemyHealthBar" parent="." unique_id=887678537 instance=ExtResource("2_hoa7u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)

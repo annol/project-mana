@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://c8trfdyctpu2u"]
+
+[ext_resource type="Script" uid="uid://cdvoa8jhxfvni" path="res://enemy_health_bar.gd" id="1_qap5u"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kuvji"]
+shading_mode = 0
+albedo_color = Color(0.20392157, 0.10980392, 0.13725491, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_w3mhk"]
+size = Vector2(1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qyxql"]
+shading_mode = 0
+albedo_color = Color(0.78431374, 0.23921569, 0.28235295, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_y6m5f"]
+size = Vector2(1, 0.1)
+
+[node name="EnemyHealthBar" type="Node3D" unique_id=887678537]
+script = ExtResource("1_qap5u")
+
+[node name="Background" type="MeshInstance3D" parent="." unique_id=1418764754]
+material_override = SubResource("StandardMaterial3D_kuvji")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_w3mhk")
+
+[node name="Fill" type="MeshInstance3D" parent="." unique_id=34062668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+material_override = SubResource("StandardMaterial3D_qyxql")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_y6m5f")

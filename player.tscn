@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bsopc375rqrrp"]
+
+[ext_resource type="Script" uid="uid://dp07mprox7dn8" path="res://player.gd" id="1_4flbx"]
+[ext_resource type="PackedScene" uid="uid://detyaka7cj1xa" path="res://arcane_bolt.tscn" id="2_onrkg"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w3mhk"]
+radius = 0.4
+height = 1.8
+
+[node name="Player" type="CharacterBody3D" unique_id=1512077759]
+script = ExtResource("1_4flbx")
+move_speed = 8.0
+projectile_scene = ExtResource("2_onrkg")
+
+[node name="CharacterMesh" type="MeshInstance3D" parent="." unique_id=2140700829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_w3mhk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1443354447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_w3mhk")

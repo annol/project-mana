@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<title>Project Mana — Arcane Compass</title>
+<defs>
+ <linearGradient id="gold" x2="0.8" y2="1"><stop stop-color="#F7D38A"/><stop offset=".5" stop-color="#B88B43"/><stop offset="1" stop-color="#72501F"/></linearGradient>
+ <radialGradient id="mana" cx=".38" cy=".32" r=".72"><stop stop-color="#C6FFFF"/><stop offset=".35" stop-color="#00DFFF"/><stop offset="1" stop-color="#07516C"/></radialGradient>
+ <g id="prong"><path d="M128 9 149 65 142 73 165 94 137 85 128 108 119 85 91 94 114 73 107 65Z" fill="url(#gold)" stroke="#F7D38A" stroke-width="1.5" stroke-linejoin="round"/><path d="M128 26 137 62 128 81 119 62Z" fill="#00DFFF" stroke="#07516C" stroke-width="2"/></g>
+</defs>
+<circle cx="128" cy="128" r="105" fill="#101923" stroke="url(#gold)" stroke-width="12"/>
+<circle cx="128" cy="128" r="91" fill="none" stroke="#72501F" stroke-width="2"/>
+<circle cx="128" cy="128" r="44" fill="url(#mana)" stroke="#9BFFFF" stroke-width="2"/>
+<path d="M102 143 Q93 120 121 107 T151 97 Q167 122 136 132 T119 161 Q108 157 102 143Z" fill="#9BFFFF" opacity=".7"/>
+<use href="#prong"/><use href="#prong" transform="rotate(90 128 128)"/><use href="#prong" transform="rotate(180 128 128)"/><use href="#prong" transform="rotate(270 128 128)"/>
+</svg>

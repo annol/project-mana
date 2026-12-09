@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://rjdehewyolh4"]
+
+[ext_resource type="Script" uid="uid://bu3cyou3mwd01" path="res://hud.gd" id="1_37p78"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ioo17"]
+bg_color = Color(0.20392157, 0.10980392, 0.13725491, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wse8f"]
+bg_color = Color(0.78431374, 0.23921569, 0.28235295, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ic0uy"]
+bg_color = Color(0.09803922, 0.14901961, 0.23921569, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k3n1d"]
+bg_color = Color(0.21176471, 0.4745098, 0.8392157, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="HUD" type="CanvasLayer" unique_id=1482495715]
+script = ExtResource("1_37p78")
+
+[node name="Vitals" type="VBoxContainer" parent="." unique_id=2077277544]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 270.0
+offset_bottom = 60.0
+
+[node name="HealthBar" type="ProgressBar" parent="Vitals" unique_id=1811891395]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_ioo17")
+theme_override_styles/fill = SubResource("StyleBoxFlat_wse8f")
+value = 100.0
+
+[node name="ManaBar" type="ProgressBar" parent="Vitals" unique_id=419556320]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_ic0uy")
+theme_override_styles/fill = SubResource("StyleBoxFlat_k3n1d")
+value = 100.0
