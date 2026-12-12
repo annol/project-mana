@@ -1,6 +1,8 @@
 
 extends CharacterBody3D
 
+signal died
+
 @export var move_speed: float = 5.0
 @export var stop_distance: float = 0.15
 @export var projectile_scene: PackedScene
@@ -61,6 +63,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func cast_spell() -> void:
+	if is_dead:
+		return
+
 	if projectile_scene == null:
 		return
 
@@ -120,6 +125,12 @@ func take_damage(amount: int) -> void:
 		die()
 
 func die() -> void:
+	if is_dead:
+		return
+
 	is_dead = true
 	velocity = Vector3.ZERO
+
 	print("Player has died")
+
+	died.emit()

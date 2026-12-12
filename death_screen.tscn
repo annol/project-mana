@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://bbymvnd2htles"]
+
+[ext_resource type="Script" uid="uid://qce4nsmxa7e3" path="res://death_screen.gd" id="1_if853"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_w3mhk"]
+font_size = 48
+font_color = Color(0.78039217, 0.3647059, 0.3647059, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_y6m5f"]
+font_size = 18
+font_color = Color(0.70980394, 0.70980394, 0.70980394, 1)
+
+[node name="DeathScreen" type="CanvasLayer" unique_id=273577796]
+layer = 10
+script = ExtResource("1_if853")
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=1747760756]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=705517032]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=664081683]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="DeathTitle" type="Label" parent="CenterContainer/VBoxContainer" unique_id=873516554]
+layout_mode = 2
+text = "YOU HAVE FALLEN"
+label_settings = SubResource("LabelSettings_w3mhk")
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/VBoxContainer" unique_id=466095307]
+layout_mode = 2
+text = "	Even the strongest magic has its limits."
+label_settings = SubResource("LabelSettings_y6m5f")
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1679618850]
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Try Again"
