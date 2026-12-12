@@ -12,8 +12,8 @@ config_version=5
 
 config/name="Project Mana"
 config/description="Prototype game based on Nox (2000)"
-config/version="0.1.1"
-run/main_scene="uid://deptemmgcslvn"
+config/version="0.2.0"
+run/main_scene="uid://duyhw1kw3ykse"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="uid://l1c26a5og658"
 

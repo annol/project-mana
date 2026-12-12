@@ -43,7 +43,7 @@ Introduce intelligent enemy movement and behavioural state management.
 - [x] Static obstacle navigation
 
 ## v0.2.0 — The Awakening
-**Status: Final testing**
+**Status: Complete**
 
 Establish a complete, playable combat and exploration experience.
 
@@ -75,12 +75,12 @@ Establish a complete, playable combat and exploration experience.
 - [x] Spawn-independent camera positioning
 - [x] First playable greybox dungeon
 - [x] Initial dungeon acceptance testing
-- [ ] Environmental prop visibility refinement
-- [ ] Final regression testing
-- [ ] Standalone release builds
+- [x] Environmental prop visibility refinement
+- [x] Final regression testing
+- [x] Standalone release builds
 
 ## v0.3.0 — Into the Shadows
-**Status: Planned**
+**Status: In-progress**
 
 Develop atmospheric exploration and tactical enemy perception.
 
