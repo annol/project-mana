@@ -1,6 +1,13 @@
 extends CharacterBody3D
 
-enum State { IDLE, CHASE, ATTACK, SEARCH, PATROL }
+enum State {
+	IDLE,
+	CHASE,
+	ATTACK_WINDUP,
+	ATTACK_RECOVERY,
+	SEARCH,
+	PATROL
+}
 
 @export var player: CharacterBody3D
 @export var max_health: int = 100
@@ -8,10 +15,9 @@ enum State { IDLE, CHASE, ATTACK, SEARCH, PATROL }
 @export var detection_range: float = 8.0
 @export var attack_range: float = 1.3
 @export var attack_damage: int = 10
-@export var attack_cooldown: float = 1.0
+@export var attack_windup_duration: float = 0.5
+@export var attack_recovery_duration: float = 0.8
 @export var damage_number_scene: PackedScene
-@onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
-@onready var visuals: VisibilityObject = $Visuals
 @export var search_duration: float = 6.0
 @export var search_radius: float = 3.0
 @export var search_speed: float = 1.8
@@ -19,11 +25,17 @@ enum State { IDLE, CHASE, ATTACK, SEARCH, PATROL }
 @export var patrol_speed: float = 1.5
 @export var patrol_wait_duration: float = 2.0
 @export var memory_duration: float = 5.0
+@export var windup_colour: Color = Color("#ea5538")
+@export var recovery_colour: Color = Color("#777777")
+
+@onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var visuals: VisibilityObject = $Visuals
+@onready var mesh: MeshInstance3D = $Visuals/MeshInstance3D
 
 var last_known_position: Vector3
 var memory_timer: float = 0.0
 var path_update_timer: float = 0.0
-var attack_timer: float = 0.0
+var attack_phase_timer: float = 0.0
 var health: int
 var current_state: State = State.IDLE
 var search_timer: float = 0.0
@@ -32,6 +44,8 @@ var patrol_points: Array[Vector3] = []
 var patrol_index: int = 0
 var patrol_wait_timer: float = 0.0
 var patrol_target_set: bool = false
+var enemy_material: StandardMaterial3D
+var normal_colour: Color
 
 func _ready() -> void:
 	health = max_health
@@ -48,12 +62,19 @@ func _ready() -> void:
 
 	if not patrol_points.is_empty():
 		current_state = State.PATROL
+		
+	var source_material = mesh.get_active_material(0)
+
+	if source_material is StandardMaterial3D:
+		enemy_material = source_material.duplicate() as StandardMaterial3D
+		mesh.material_override = enemy_material
+		normal_colour = enemy_material.albedo_color
 
 func _physics_process(delta: float) -> void:
 	search_timer = maxf(search_timer - delta, 0.0)
 	memory_timer = maxf(memory_timer - delta, 0.0)
 	path_update_timer = maxf(path_update_timer - delta, 0.0)
-	attack_timer = maxf(attack_timer - delta, 0.0)
+	attack_phase_timer = maxf(attack_phase_timer - delta, 0.0)
 	patrol_wait_timer = maxf(patrol_wait_timer - delta, 0.0)
 
 	if not is_on_floor():
@@ -70,13 +91,17 @@ func _physics_process(delta: float) -> void:
 				pass
 			State.CHASE:
 				chase_player()
-			State.ATTACK:
-				attack_player()
+			State.ATTACK_WINDUP:
+				attack_windup()
+			State.ATTACK_RECOVERY:
+				attack_recovery()
 			State.SEARCH:
 				search_area()
 			State.PATROL:
 				patrol()
 
+	update_attack_visuals()
+	
 	if navigation_agent.avoidance_enabled:
 		navigation_agent.velocity = Vector3(
 			velocity.x,
@@ -92,6 +117,11 @@ func update_state() -> void:
 		current_state = State.IDLE
 		memory_timer = 0.0
 		search_timer = 0.0
+		attack_phase_timer = 0.0
+		return
+
+	if current_state == State.ATTACK_WINDUP \
+	or current_state == State.ATTACK_RECOVERY:
 		return
 
 	var distance = global_position.distance_to(player.global_position)
@@ -104,7 +134,7 @@ func update_state() -> void:
 		patrol_wait_timer = 0.0
 
 		if distance <= attack_range:
-			current_state = State.ATTACK
+			start_attack()
 		else:
 			if current_state != State.CHASE:
 				path_update_timer = 0.0
@@ -117,8 +147,10 @@ func update_state() -> void:
 			resume_patrol()
 		return
 
-	if current_state == State.CHASE or current_state == State.ATTACK:
-		var distance_to_last_position = global_position.distance_to(last_known_position)
+	if current_state == State.CHASE:
+		var distance_to_last_position = global_position.distance_to(
+			last_known_position
+		)
 
 		if memory_timer <= 0.0 or distance_to_last_position <= 0.5:
 			start_search()
@@ -130,6 +162,7 @@ func update_state() -> void:
 		current_state = State.PATROL
 	else:
 		current_state = State.IDLE
+
 
 func can_see_player() -> bool:
 	var origin = global_position + Vector3.UP * 1.5
@@ -182,15 +215,38 @@ func take_damage(amount: int) -> void:
 	if health <= 0:
 		queue_free()
 
-func attack_player() -> void:
-	if attack_timer > 0.0:
+func start_attack() -> void:
+	current_state = State.ATTACK_WINDUP
+	attack_phase_timer = attack_windup_duration
+
+	var direction = player.global_position - global_position
+	direction.y = 0.0
+
+	if direction.length() > 0.01:
+		look_at(global_position + direction, Vector3.UP)
+
+
+func attack_windup() -> void:
+	if attack_phase_timer > 0.0:
 		return
 
-	if player.is_dead:
+	if is_instance_valid(player) and not player.is_dead:
+		var distance = global_position.distance_to(player.global_position)
+
+		if distance <= attack_range and can_see_player():
+			player.take_damage(attack_damage)
+
+	current_state = State.ATTACK_RECOVERY
+	attack_phase_timer = attack_recovery_duration
+
+
+func attack_recovery() -> void:
+	if attack_phase_timer > 0.0:
 		return
 
-	player.take_damage(attack_damage)
-	attack_timer = attack_cooldown
+	current_state = State.CHASE
+	path_update_timer = 0.0
+
 
 func show_damage_number(amount: int) -> void:
 	if not visuals.is_visible_in_tree():
@@ -313,3 +369,17 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	velocity.z = safe_velocity.z
 
 	move_and_slide()
+
+func update_attack_visuals() -> void:
+	if not is_instance_valid(enemy_material):
+		return
+
+	match current_state:
+		State.ATTACK_WINDUP:
+			enemy_material.albedo_color = windup_colour
+
+		State.ATTACK_RECOVERY:
+			enemy_material.albedo_color = recovery_colour
+
+		_:
+			enemy_material.albedo_color = normal_colour
