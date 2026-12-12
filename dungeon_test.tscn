@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bo6q2dgbp63ts" path="res://game_camera.gd" id="4_ywkby"]
 [ext_resource type="PackedScene" uid="uid://3ux23dwdq014" path="res://hollow.tscn" id="5_p363v"]
 [ext_resource type="Script" uid="uid://cbpd4kastfycw" path="res://fog_of_war.gd" id="6_qwpnd"]
+[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="7_wasra"]
 [ext_resource type="PackedScene" uid="uid://rjdehewyolh4" path="res://hud.tscn" id="8_tue8v"]
 [ext_resource type="PackedScene" uid="uid://bbymvnd2htles" path="res://death_screen.tscn" id="9_t30v0"]
 
@@ -21,6 +22,30 @@ size = Vector3(40, 0.1, 50)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sku82"]
 size = Vector3(40, 0.1, 50)
+
+[sub_resource type="BoxMesh" id="BoxMesh_b7vph"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_id7me"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nu745"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aek4q"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ywkby"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p363v"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qwpnd"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wasra"]
+size = Vector3(1.5, 3, 1.5)
 
 [node name="World" type="Node3D" unique_id=1226501130]
 
@@ -151,23 +176,63 @@ length = 12.0
 
 [node name="PillarNW" parent="NavigationRegion/DungeonWalls" unique_id=1612448665 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -4)
+collision_layer = 1
 length = 1.5
 thickness = 1.5
+
+[node name="MeshInstance3D" parent="NavigationRegion/DungeonWalls/PillarNW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
+mesh = SubResource("BoxMesh_b7vph")
+script = ExtResource("7_wasra")
+observer = NodePath("../../../../Player")
+target_body = NodePath("..")
+
+[node name="CollisionShape3D" parent="NavigationRegion/DungeonWalls/PillarNW" index="1" unique_id=705589813]
+shape = SubResource("BoxShape3D_id7me")
 
 [node name="PillarNE" parent="NavigationRegion/DungeonWalls" unique_id=1109550345 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -4)
+collision_layer = 1
 length = 1.5
 thickness = 1.5
+
+[node name="MeshInstance3D" parent="NavigationRegion/DungeonWalls/PillarNE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
+mesh = SubResource("BoxMesh_nu745")
+script = ExtResource("7_wasra")
+observer = NodePath("../../../../Player")
+target_body = NodePath("..")
+
+[node name="CollisionShape3D" parent="NavigationRegion/DungeonWalls/PillarNE" index="1" unique_id=705589813]
+shape = SubResource("BoxShape3D_aek4q")
 
 [node name="PillarSW" parent="NavigationRegion/DungeonWalls" unique_id=1108597210 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4)
+collision_layer = 1
 length = 1.5
 thickness = 1.5
 
+[node name="MeshInstance3D" parent="NavigationRegion/DungeonWalls/PillarSW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
+mesh = SubResource("BoxMesh_ywkby")
+script = ExtResource("7_wasra")
+observer = NodePath("../../../../Player")
+target_body = NodePath("..")
+
+[node name="CollisionShape3D" parent="NavigationRegion/DungeonWalls/PillarSW" index="1" unique_id=705589813]
+shape = SubResource("BoxShape3D_p363v")
+
 [node name="PillarSE" parent="NavigationRegion/DungeonWalls" unique_id=2072111331 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
+collision_layer = 1
 length = 1.5
 thickness = 1.5
+
+[node name="MeshInstance3D" parent="NavigationRegion/DungeonWalls/PillarSE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
+mesh = SubResource("BoxMesh_qwpnd")
+script = ExtResource("7_wasra")
+observer = NodePath("../../../../Player")
+target_body = NodePath("..")
+
+[node name="CollisionShape3D" parent="NavigationRegion/DungeonWalls/PillarSE" index="1" unique_id=705589813]
+shape = SubResource("BoxShape3D_wasra")
 
 [node name="Player" parent="." unique_id=1512077759 instance=ExtResource("3_aek4q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20)
@@ -179,7 +244,6 @@ current = true
 size = 18.0
 script = ExtResource("4_ywkby")
 target = NodePath("../Player")
-follow_speed = 3.0
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=586348167]
 transform = Transform3D(0.8660254, 0.43301272, -0.24999999, 0, 0.49999997, 0.86602545, 0.5, -0.75, 0.43301266, 0, 0, 0)
@@ -252,3 +316,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.1, 3)
 
 [node name="DeathScreen" parent="." unique_id=273577796 node_paths=PackedStringArray("player") instance=ExtResource("9_t30v0")]
 player = NodePath("../Player")
+
+[editable path="NavigationRegion/DungeonWalls/PillarNW"]
+[editable path="NavigationRegion/DungeonWalls/PillarNE"]
+[editable path="NavigationRegion/DungeonWalls/PillarSW"]
+[editable path="NavigationRegion/DungeonWalls/PillarSE"]
