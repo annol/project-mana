@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://ds8aa7veb1jhb"]
 
+[ext_resource type="Script" uid="uid://bihgwlxrmvv7x" path="res://wall.gd" id="1_xxgf6"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_w3mhk"]
 size = Vector3(5, 3, 0.4)
 
@@ -7,6 +9,7 @@ size = Vector3(5, 3, 0.4)
 size = Vector3(5, 3, 0.4)
 
 [node name="Wall" type="StaticBody3D" unique_id=1286627764]
+script = ExtResource("1_xxgf6")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=812948857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
