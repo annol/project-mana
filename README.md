@@ -4,7 +4,7 @@ Project Mana is a single-player, isometric action RPG built with Godot Engine. I
 
 Development follows an incremental, gameplay-first approach, establishing solid technical foundations before expanding into content, progression and world-building.
 
-## v0.1.0 — Core Prototype
+## v0.1.0 — First Light
 **Status: Complete**
 
 Establish the fundamental gameplay systems and technical foundations.
