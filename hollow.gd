@@ -39,6 +39,8 @@ func _ready() -> void:
 	visuals.observer = player
 	visuals.target_body = self
 	
+	navigation_agent.velocity_computed.connect(_on_velocity_computed)
+	
 	if patrol_route != null:
 		for point in patrol_route.get_children():
 			if point is Marker3D:
@@ -53,7 +55,7 @@ func _physics_process(delta: float) -> void:
 	path_update_timer = maxf(path_update_timer - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
 	patrol_wait_timer = maxf(patrol_wait_timer - delta, 0.0)
-	
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -75,7 +77,15 @@ func _physics_process(delta: float) -> void:
 			State.PATROL:
 				patrol()
 
-	move_and_slide()
+	if navigation_agent.avoidance_enabled:
+		navigation_agent.velocity = Vector3(
+			velocity.x,
+			0.0,
+			velocity.z
+		)
+	else:
+		move_and_slide()
+
 
 func update_state() -> void:
 	if player.is_dead:
@@ -294,3 +304,12 @@ func resume_patrol() -> void:
 		current_state = State.IDLE
 	else:
 		current_state = State.PATROL
+
+func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	if not navigation_agent.avoidance_enabled:
+		return
+
+	velocity.x = safe_velocity.x
+	velocity.z = safe_velocity.z
+
+	move_and_slide()

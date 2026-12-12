@@ -5,9 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://cxgc0jn1yye1j" path="res://damage_number.tscn" id="2_mfol6"]
 [ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="3_nfwgi"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w3mhk"]
-radius = 0.45
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
 
@@ -15,18 +12,12 @@ albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
 material = SubResource("StandardMaterial3D_y6m5f")
 radius = 0.45
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w3mhk"]
+radius = 0.45
+
 [node name="Hollow" type="CharacterBody3D" unique_id=745113003]
 script = ExtResource("1_dxyoh")
 damage_number_scene = ExtResource("2_mfol6")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1043167870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("CapsuleShape3D_w3mhk")
-
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=816554686]
-path_desired_distance = 0.4
-target_desired_distance = 0.3
-path_max_distance = 2.01
 
 [node name="Visuals" type="Node3D" parent="." unique_id=191706713 node_paths=PackedStringArray("target_body")]
 script = ExtResource("3_nfwgi")
@@ -40,3 +31,17 @@ mesh = SubResource("CapsuleMesh_w3mhk")
 [node name="EnemyHealthBar" parent="Visuals" unique_id=887678537 node_paths=PackedStringArray("target") instance=ExtResource("2_hoa7u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 target = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1043167870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_w3mhk")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=816554686]
+path_desired_distance = 0.4
+target_desired_distance = 0.3
+path_max_distance = 2.01
+avoidance_enabled = true
+neighbor_distance = 5.0
+max_neighbors = 8
+max_speed = 3.0
+avoidance_priority = 0.5
