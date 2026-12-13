@@ -94,6 +94,17 @@ var field_of_view: float = 120.0
 ## Movement speed while searching, in metres per second.
 @export var search_speed: float = 1.8
 
+## Enables a stationary visual scan before searching nearby terrain.
+@export var search_scan_enabled: bool = true
+
+## Maximum rotation to either side of the original facing
+## direction while scanning, in degrees.
+@export_range(0.0, 180.0, 5.0)
+var search_scan_angle: float = 60.0
+
+## Duration of the initial stationary scan in seconds.
+@export_range(0.1, 10.0, 0.1)
+var search_scan_duration: float = 2.0
 
 @export_group("Patrol Behaviour")
 
@@ -146,6 +157,9 @@ var attack_phase_timer: float = 0.0
 # Search state.
 var search_timer: float = 0.0
 var search_target: Vector3
+var is_search_scanning: bool = false
+var search_scan_timer: float = 0.0
+var search_scan_origin_yaw: float = 0.0
 
 # Patrol state.
 var patrol_points: Array[Vector3] = []
@@ -236,7 +250,7 @@ func _physics_process(delta: float) -> void:
 				attack_recovery()
 
 			State.SEARCH:
-				search_area()
+				search_area(delta)
 
 			State.PATROL:
 				patrol()
@@ -264,6 +278,7 @@ func update_state() -> void:
 		memory_timer = 0.0
 		search_timer = 0.0
 		attack_phase_timer = 0.0
+		is_search_scanning = false
 		return
 
 	# Allow committed attacks and recovery phases to complete
@@ -282,15 +297,14 @@ func update_state() -> void:
 		last_known_position = player.global_position
 		memory_timer = memory_duration
 		search_timer = 0.0
+		is_search_scanning = false
 
-		# Reset patrol activity when the player is detected.
 		patrol_target_set = false
 		patrol_wait_timer = 0.0
 
 		if distance <= attack_range:
 			start_attack()
 		else:
-			# Force an immediate path update when entering chase.
 			if current_state != State.CHASE:
 				path_update_timer = 0.0
 
@@ -428,6 +442,8 @@ func investigate_attack_origin(attack_origin: Vector3) -> void:
 
 	# Reuse existing pursuit behaviour to investigate the source.
 	current_state = State.CHASE
+	
+	is_search_scanning = false
 # ============================================================
 # CHASE BEHAVIOUR
 # ============================================================
@@ -550,14 +566,18 @@ func attack_recovery() -> void:
 # SEARCH BEHAVIOUR
 # ============================================================
 
-## Begins searching around the player's last known position
-## after direct pursuit has failed.
+## Begins investigating the player's last known position.
+## Performs a stationary scan before selecting a search destination
+## when search scanning is enabled.
 func start_search() -> void:
 	current_state = State.SEARCH
 	search_timer = search_duration
 	memory_timer = 0.0
 
-	pick_search_target()
+	if search_scan_enabled:
+		start_search_scan()
+	else:
+		pick_search_target()
 
 
 ## Selects a random destination near the player's last known
@@ -582,9 +602,13 @@ func pick_search_target() -> void:
 	navigation_agent.target_position = search_target
 
 
-## Moves towards the current search destination.
-## Selects another destination whenever the current route finishes.
-func search_area() -> void:
+## Processes the current search phase, either scanning the
+## surroundings or moving towards a selected search destination.
+func search_area(delta: float) -> void:
+	if is_search_scanning:
+		update_search_scan(delta)
+		return
+
 	if NavigationServer3D.map_get_iteration_id(
 		navigation_agent.get_navigation_map()
 	) == 0:
@@ -609,7 +633,35 @@ func search_area() -> void:
 
 	look_at(global_position + direction, Vector3.UP)
 
+## Begins a stationary scan centred on the Hollow's current
+## facing direction.
+func start_search_scan() -> void:
+	is_search_scanning = true
+	search_scan_timer = 0.0
+	search_scan_origin_yaw = global_rotation.y
 
+
+## Rotates the Hollow smoothly from side to side while stationary.
+## Normal perception checks remain active throughout the scan.
+func update_search_scan(delta: float) -> void:
+	search_scan_timer += delta
+
+	var progress = clampf(
+		search_scan_timer / search_scan_duration,
+		0.0,
+		1.0
+	)
+
+	var scan_offset = sin(progress * TAU) * deg_to_rad(
+		search_scan_angle
+	)
+
+	global_rotation.y = search_scan_origin_yaw + scan_offset
+
+	if progress >= 1.0:
+		is_search_scanning = false
+		pick_search_target()
+		
 # ============================================================
 # PATROL BEHAVIOUR
 # ============================================================
@@ -668,6 +720,7 @@ func resume_patrol() -> void:
 	search_timer = 0.0
 	patrol_target_set = false
 	patrol_wait_timer = 0.0
+	is_search_scanning = false
 
 	if patrol_points.is_empty():
 		current_state = State.IDLE
