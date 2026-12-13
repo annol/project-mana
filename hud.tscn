@@ -30,6 +30,20 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="LabelSettings" id="LabelSettings_w3mhk"]
+font_size = 20
+
+[sub_resource type="LabelSettings" id="LabelSettings_y6m5f"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_kuvji"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_qyxql"]
+font_size = 14
+font_color = Color(0.7137182, 0.71371865, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_5hoye"]
+font_size = 14
+
 [node name="HUD" type="CanvasLayer" unique_id=1482495715]
 script = ExtResource("1_37p78")
 
@@ -52,3 +66,61 @@ layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_ic0uy")
 theme_override_styles/fill = SubResource("StyleBoxFlat_k3n1d")
 value = 100.0
+
+[node name="ControlsPanel" type="PanelContainer" parent="." unique_id=150946671]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -233.0
+offset_right = 456.0
+offset_bottom = -45.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ControlsPanel" unique_id=318198066]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ControlsPanel/MarginContainer" unique_id=1491860086]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ControlsTitle" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=656638663]
+layout_mode = 2
+text = "Controls"
+label_settings = SubResource("LabelSettings_w3mhk")
+
+[node name="Movement" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=1354560159]
+layout_mode = 2
+text = "Hold LMB — Move"
+label_settings = SubResource("LabelSettings_y6m5f")
+
+[node name="Spellcasting" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=613135196]
+layout_mode = 2
+text = "RMB — Cast Arcane Bolt"
+label_settings = SubResource("LabelSettings_kuvji")
+
+[node name="CombatTip" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=628343063]
+layout_mode = 2
+text = "Spells cast in the direction of the cursor and consume energy
+Energy recharges afer a few seconds
+Move away when enemies turn red to avoid taking damage"
+label_settings = SubResource("LabelSettings_qyxql")
+
+[node name="ControlsHint" type="Label" parent="." unique_id=752374473]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -33.0
+offset_right = 122.0
+offset_bottom = -10.0
+grow_vertical = 0
+text = "H — Show help"
+label_settings = SubResource("LabelSettings_5hoye")
