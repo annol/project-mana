@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://bo6q2dgbp63ts" path="res://game_camera.gd" id="4_ywkby"]
 [ext_resource type="PackedScene" uid="uid://3ux23dwdq014" path="res://hollow.tscn" id="5_p363v"]
 [ext_resource type="Script" uid="uid://cbpd4kastfycw" path="res://fog_of_war.gd" id="6_qwpnd"]
-[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="7_wasra"]
 [ext_resource type="PackedScene" uid="uid://rjdehewyolh4" path="res://hud.tscn" id="8_tue8v"]
 [ext_resource type="Script" uid="uid://dhn1st5xxgbix" path="res://exploration_fog.gd" id="9_aek4q"]
 [ext_resource type="Script" uid="uid://dwujoirpu1is0" path="res://visibility_manager.gd" id="9_id7me"]
@@ -26,28 +25,28 @@ size = Vector3(40, 0.1, 50)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sku82"]
 size = Vector3(40, 0.1, 50)
 
-[sub_resource type="BoxMesh" id="BoxMesh_aek4q"]
+[sub_resource type="BoxMesh" id="BoxMesh_nu745"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ywkby"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_aek4q"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_p363v"]
+[sub_resource type="BoxMesh" id="BoxMesh_ywkby"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_qwpnd"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_p363v"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wasra"]
+[sub_resource type="BoxMesh" id="BoxMesh_qwpnd"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tue8v"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wasra"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_t30v0"]
+[sub_resource type="BoxMesh" id="BoxMesh_tue8v"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_buij7"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_t30v0"]
 size = Vector3(1.5, 3, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_y6m5f"]
@@ -195,15 +194,12 @@ collision_layer = 1
 length = 1.5
 thickness = 1.5
 
-[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
-mesh = SubResource("BoxMesh_aek4q")
-script = ExtResource("7_wasra")
-visibility_type = 1
+[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
+mesh = SubResource("BoxMesh_nu745")
 observer = NodePath("../../../../Player")
-target_body = NodePath("..")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarNW" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_ywkby")
+shape = SubResource("BoxShape3D_aek4q")
 
 [node name="PillarNE" parent="NavigationRegion/Pillars" unique_id=1109550345 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -4)
@@ -211,15 +207,12 @@ collision_layer = 1
 length = 1.5
 thickness = 1.5
 
-[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
-mesh = SubResource("BoxMesh_p363v")
-script = ExtResource("7_wasra")
-visibility_type = 1
+[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
+mesh = SubResource("BoxMesh_ywkby")
 observer = NodePath("../../../../Player")
-target_body = NodePath("..")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarNE" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_qwpnd")
+shape = SubResource("BoxShape3D_p363v")
 
 [node name="PillarSW" parent="NavigationRegion/Pillars" unique_id=1108597210 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4)
@@ -227,15 +220,12 @@ collision_layer = 1
 length = 1.5
 thickness = 1.5
 
-[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
-mesh = SubResource("BoxMesh_wasra")
-script = ExtResource("7_wasra")
-visibility_type = 1
+[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
+mesh = SubResource("BoxMesh_qwpnd")
 observer = NodePath("../../../../Player")
-target_body = NodePath("..")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarSW" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_tue8v")
+shape = SubResource("BoxShape3D_wasra")
 
 [node name="PillarSE" parent="NavigationRegion/Pillars" unique_id=2072111331 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
@@ -243,15 +233,12 @@ collision_layer = 1
 length = 1.5
 thickness = 1.5
 
-[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer", "target_body")]
-mesh = SubResource("BoxMesh_t30v0")
-script = ExtResource("7_wasra")
-visibility_type = 1
+[node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
+mesh = SubResource("BoxMesh_tue8v")
 observer = NodePath("../../../../Player")
-target_body = NodePath("..")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarSE" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_buij7")
+shape = SubResource("BoxShape3D_t30v0")
 
 [node name="Player" parent="." unique_id=1512077759 instance=ExtResource("3_aek4q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20)
