@@ -126,6 +126,19 @@ var search_repeat_scan_duration: float = 1.0
 ## Time spent waiting at each patrol waypoint.
 @export var patrol_wait_duration: float = 2.0
 
+## Enables stationary visual scanning while waiting
+## at patrol waypoints.
+@export var patrol_scan_enabled: bool = true
+
+## Probability of performing a scan at a patrol waypoint.
+## A value of 1.0 means every waypoint is scanned.
+@export_range(0.0, 1.0, 0.05)
+var patrol_scan_chance: float = 0.75
+
+## Maximum rotation to either side of the original
+## facing direction during a patrol scan.
+@export_range(0.0, 180.0, 5.0)
+var patrol_scan_angle: float = 45.0
 
 @export_group("Visual Feedback")
 
@@ -175,6 +188,8 @@ var patrol_points: Array[Vector3] = []
 var patrol_index: int = 0
 var patrol_wait_timer: float = 0.0
 var patrol_target_set: bool = false
+var is_patrol_scanning: bool = false
+var patrol_scan_origin_yaw: float = 0.0
 
 # Visual feedback.
 var enemy_material: StandardMaterial3D
@@ -289,6 +304,7 @@ func update_state() -> void:
 		search_timer = 0.0
 		attack_phase_timer = 0.0
 		is_search_scanning = false
+		is_patrol_scanning = false
 		return
 
 	# Allow committed attacks and recovery phases to complete
@@ -308,7 +324,7 @@ func update_state() -> void:
 		memory_timer = memory_duration
 		search_timer = 0.0
 		is_search_scanning = false
-
+		is_patrol_scanning = false
 		patrol_target_set = false
 		patrol_wait_timer = 0.0
 
@@ -435,6 +451,7 @@ func investigate_attack_origin(attack_origin: Vector3) -> void:
 	if can_see_player():
 		return
 
+	is_patrol_scanning = false
 	last_known_position = attack_origin
 	memory_timer = memory_duration
 	search_timer = 0.0
@@ -688,6 +705,9 @@ func update_search_scan(delta: float) -> void:
 
 ## Follows the configured patrol waypoints in sequence,
 ## waiting at each destination before continuing the route.
+## Follows the configured patrol waypoints in sequence,
+## optionally scanning the surroundings while waiting
+## at each destination.
 func patrol() -> void:
 	if patrol_points.is_empty():
 		return
@@ -697,21 +717,28 @@ func patrol() -> void:
 	) == 0:
 		return
 
-	# Remain stationary while waiting at a waypoint.
+	# Scan the surroundings during the waypoint pause.
 	if patrol_wait_timer > 0.0:
+		update_patrol_scan()
 		return
 
-	# Only assign the destination when a new waypoint is required.
+	# Complete the scan before continuing the patrol.
+	if is_patrol_scanning:
+		global_rotation.y = patrol_scan_origin_yaw
+		is_patrol_scanning = false
+
+	# Assign the next waypoint when required.
 	if not patrol_target_set:
 		navigation_agent.target_position = patrol_points[patrol_index]
 		patrol_target_set = true
 
 	var next_position = navigation_agent.get_next_path_position()
 
-	# Begin waiting and advance to the next waypoint
-	# once navigation finishes.
+	# Begin the waypoint pause and prepare an optional scan.
 	if navigation_agent.is_navigation_finished():
 		patrol_wait_timer = patrol_wait_duration
+
+		start_patrol_scan()
 
 		# Wrap back to the first waypoint at the end of the route.
 		patrol_index = (patrol_index + 1) % patrol_points.size()
@@ -732,7 +759,6 @@ func patrol() -> void:
 
 	look_at(global_position + direction, Vector3.UP)
 
-
 ## Clears pursuit and search activity and resumes the existing
 ## patrol route, or enters idle if no route has been assigned.
 func resume_patrol() -> void:
@@ -741,12 +767,48 @@ func resume_patrol() -> void:
 	patrol_target_set = false
 	patrol_wait_timer = 0.0
 	is_search_scanning = false
+	is_patrol_scanning = false
 
 	if patrol_points.is_empty():
 		current_state = State.IDLE
 	else:
 		current_state = State.PATROL
 
+## Prepares an optional visual scan when the Hollow reaches
+## a patrol waypoint.
+func start_patrol_scan() -> void:
+	is_patrol_scanning = false
+
+	if not patrol_scan_enabled:
+		return
+
+	if patrol_wait_duration <= 0.0:
+		return
+
+	if randf() >= patrol_scan_chance:
+		return
+
+	is_patrol_scanning = true
+	patrol_scan_origin_yaw = global_rotation.y
+
+
+## Smoothly scans the surroundings during the existing
+## patrol waiting period without extending its duration.
+func update_patrol_scan() -> void:
+	if not is_patrol_scanning:
+		return
+
+	var progress = clampf(
+		1.0 - patrol_wait_timer / maxf(patrol_wait_duration, 0.1),
+		0.0,
+		1.0
+	)
+
+	var scan_offset = sin(progress * TAU) * deg_to_rad(
+		patrol_scan_angle
+	)
+
+	global_rotation.y = patrol_scan_origin_yaw + scan_offset
 
 # ============================================================
 # NAVIGATION AVOIDANCE

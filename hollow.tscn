@@ -12,6 +12,13 @@ albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
 material = SubResource("StandardMaterial3D_y6m5f")
 radius = 0.45
 
+[sub_resource type="BoxMesh" id="BoxMesh_w3mhk"]
+size = Vector3(0.12, 0.12, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kuvji"]
+shading_mode = 0
+albedo_color = Color(0.9019608, 0.7647059, 0.3019608, 1)
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w3mhk"]
 radius = 0.45
 
@@ -19,6 +26,7 @@ radius = 0.45
 script = ExtResource("1_dxyoh")
 damage_number_scene = ExtResource("2_mfol6")
 field_of_view = 140.0
+patrol_scan_chance = 1.0
 
 [node name="Visuals" type="Node3D" parent="." unique_id=191706713 node_paths=PackedStringArray("target_body")]
 script = ExtResource("3_nfwgi")
@@ -32,6 +40,12 @@ mesh = SubResource("CapsuleMesh_w3mhk")
 [node name="EnemyHealthBar" parent="Visuals" unique_id=887678537 node_paths=PackedStringArray("target") instance=ExtResource("2_hoa7u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 target = NodePath("../..")
+
+[node name="FacingIndicator" type="MeshInstance3D" parent="Visuals" unique_id=1546330329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.45)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3mhk")
+surface_material_override/0 = SubResource("StandardMaterial3D_kuvji")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1043167870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
