@@ -84,8 +84,9 @@ var field_of_view: float = 120.0
 
 @export_group("Search Behaviour")
 
-## Maximum time spent searching after losing the player.
-@export var search_duration: float = 6.0
+## Maximum time spent searching after losing the player,
+## including stationary scanning and movement.
+@export var search_duration: float = 10.0
 
 ## Maximum random offset along each horizontal axis
 ## when selecting a search destination.
@@ -105,6 +106,14 @@ var search_scan_angle: float = 60.0
 ## Duration of the initial stationary scan in seconds.
 @export_range(0.1, 10.0, 0.1)
 var search_scan_duration: float = 2.0
+
+## Enables additional stationary scans when the Hollow reaches
+## subsequent search destinations.
+@export var search_repeat_scan_enabled: bool = true
+
+## Duration of subsequent search scans in seconds.
+@export_range(0.1, 10.0, 0.1)
+var search_repeat_scan_duration: float = 1.0
 
 @export_group("Patrol Behaviour")
 
@@ -171,6 +180,7 @@ var patrol_target_set: bool = false
 var enemy_material: StandardMaterial3D
 var normal_colour: Color
 
+var active_scan_duration: float = 0.0
 
 # ============================================================
 # INITIALISATION
@@ -567,15 +577,15 @@ func attack_recovery() -> void:
 # ============================================================
 
 ## Begins investigating the player's last known position.
-## Performs a stationary scan before selecting a search destination
-## when search scanning is enabled.
+## Performs an initial stationary scan when enabled.
 func start_search() -> void:
 	current_state = State.SEARCH
 	search_timer = search_duration
 	memory_timer = 0.0
+	is_search_scanning = false
 
 	if search_scan_enabled:
-		start_search_scan()
+		start_search_scan(search_scan_duration)
 	else:
 		pick_search_target()
 
@@ -604,6 +614,8 @@ func pick_search_target() -> void:
 
 ## Processes the current search phase, either scanning the
 ## surroundings or moving towards a selected search destination.
+## Processes the current search phase, alternating between
+## stationary visual scans and movement towards search destinations.
 func search_area(delta: float) -> void:
 	if is_search_scanning:
 		update_search_scan(delta)
@@ -616,8 +628,13 @@ func search_area(delta: float) -> void:
 
 	var next_position = navigation_agent.get_next_path_position()
 
+	# Scan the surroundings after completing a search path.
 	if navigation_agent.is_navigation_finished():
-		pick_search_target()
+		if search_scan_enabled and search_repeat_scan_enabled:
+			start_search_scan(search_repeat_scan_duration)
+		else:
+			pick_search_target()
+
 		return
 
 	var direction = next_position - global_position
@@ -634,20 +651,23 @@ func search_area(delta: float) -> void:
 	look_at(global_position + direction, Vector3.UP)
 
 ## Begins a stationary scan centred on the Hollow's current
-## facing direction.
-func start_search_scan() -> void:
+## facing direction, using the supplied scan duration.
+func start_search_scan(duration: float) -> void:
 	is_search_scanning = true
 	search_scan_timer = 0.0
 	search_scan_origin_yaw = global_rotation.y
+	active_scan_duration = maxf(duration, 0.1)
 
 
 ## Rotates the Hollow smoothly from side to side while stationary.
 ## Normal perception checks remain active throughout the scan.
+## Rotates the Hollow smoothly from side to side while stationary.
+## Selects a new search destination once the scan is complete.
 func update_search_scan(delta: float) -> void:
 	search_scan_timer += delta
 
 	var progress = clampf(
-		search_scan_timer / search_scan_duration,
+		search_scan_timer / active_scan_duration,
 		0.0,
 		1.0
 	)
@@ -661,7 +681,7 @@ func update_search_scan(delta: float) -> void:
 	if progress >= 1.0:
 		is_search_scanning = false
 		pick_search_target()
-		
+
 # ============================================================
 # PATROL BEHAVIOUR
 # ============================================================
