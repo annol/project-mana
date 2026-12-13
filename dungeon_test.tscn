@@ -324,6 +324,7 @@ player = NodePath("../Player")
 [node name="VisibilityManager" type="Node3D" parent="." unique_id=1504730655 node_paths=PackedStringArray("player")]
 script = ExtResource("9_id7me")
 player = NodePath("../Player")
+debug_exploration = true
 
 [editable path="NavigationRegion/DungeonWalls/PillarNW"]
 [editable path="NavigationRegion/DungeonWalls/PillarNE"]
