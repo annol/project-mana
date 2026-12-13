@@ -156,11 +156,16 @@ var patrol_scan_angle: float = 45.0
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var visuals: VisibilityObject = $Visuals
 @onready var mesh: MeshInstance3D = $Visuals/MeshInstance3D
-
+@onready var facing_indicator: MeshInstance3D = $Visuals/FacingIndicator
+@onready var debug_state_label: Label3D = $Visuals/DebugStateLabel
+@onready var debug_perception = $Visuals/DebugPerception
 
 # ============================================================
 # RUNTIME STATE
 # ============================================================
+
+# Developer debug visualisations.
+var last_debug_state: String = ""
 
 # General state.
 var health: int
@@ -234,6 +239,17 @@ func _ready() -> void:
 		mesh.material_override = enemy_material
 		normal_colour = enemy_material.albedo_color
 
+	# Generate perception geometry from this Hollow's configuration.
+	debug_perception.build_perception(
+		detection_range,
+		field_of_view,
+		proximity_detection_range
+	)
+	
+	# Synchronise developer visualisations with the global debug state.
+	DebugManager.debug_mode_changed.connect(update_debug_visibility)
+
+	update_debug_visibility(DebugManager.debug_enabled)
 
 # ============================================================
 # PHYSICS AND STATE MACHINE
@@ -281,6 +297,7 @@ func _physics_process(delta: float) -> void:
 				patrol()
 
 	update_attack_visuals()
+	update_debug_state()
 
 	# Submit the desired horizontal velocity to the navigation agent.
 	# Actual movement is applied when a safe velocity is returned.
@@ -873,3 +890,60 @@ func update_attack_visuals() -> void:
 
 		_:
 			enemy_material.albedo_color = normal_colour
+
+# ============================================================
+# DEVELOPER DEBUG TOOLS
+# ============================================================
+
+## Updates the visibility of development-only enemy indicators.
+func update_debug_visibility(enabled: bool) -> void:
+	facing_indicator.visible = enabled
+	debug_state_label.visible = enabled
+	debug_perception.visible = enabled
+
+	if enabled:
+		last_debug_state = ""
+		update_debug_state()
+
+
+## Displays the current AI state and active scanning behaviour.
+## Only updates the label when its content changes.
+func update_debug_state() -> void:
+	if not DebugManager.debug_enabled:
+		return
+
+	var state_text: String = State.keys()[current_state]
+
+	if current_state == State.SEARCH and is_search_scanning:
+		state_text = "SEARCH: SCANNING"
+
+	elif current_state == State.PATROL and is_patrol_scanning:
+		state_text = "PATROL: SCANNING"
+
+	elif current_state == State.PATROL and patrol_wait_timer > 0.0:
+		state_text = "PATROL: WAITING"
+
+	if state_text == last_debug_state:
+		return
+
+	last_debug_state = state_text
+	debug_state_label.text = state_text
+
+	match current_state:
+		State.IDLE:
+			debug_state_label.modulate = Color("#BBBBBB")
+
+		State.PATROL:
+			debug_state_label.modulate = Color("#7ED957")
+
+		State.CHASE:
+			debug_state_label.modulate = Color("#FF5252")
+
+		State.SEARCH:
+			debug_state_label.modulate = Color("#FFCC66")
+
+		State.ATTACK_WINDUP:
+			debug_state_label.modulate = Color("#FF8844")
+
+		State.ATTACK_RECOVERY:
+			debug_state_label.modulate = Color("#AAAAAA")

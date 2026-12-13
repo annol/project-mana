@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c8trfdyctpu2u" path="res://enemy_health_bar.tscn" id="2_hoa7u"]
 [ext_resource type="PackedScene" uid="uid://cxgc0jn1yye1j" path="res://damage_number.tscn" id="2_mfol6"]
 [ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="3_nfwgi"]
+[ext_resource type="Script" uid="uid://bcxehf6o7vphn" path="res://debug_perception.gd" id="5_mp5bl"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
@@ -46,6 +47,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.45)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_w3mhk")
 surface_material_override/0 = SubResource("StandardMaterial3D_kuvji")
+
+[node name="DebugStateLabel" type="Label3D" parent="Visuals" unique_id=329556620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+text = "PATROL"
+outline_size = 8
+
+[node name="DebugPerception" type="MeshInstance3D" parent="Visuals" unique_id=387425362]
+cast_shadow = 0
+script = ExtResource("5_mp5bl")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1043167870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
