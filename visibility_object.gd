@@ -8,7 +8,11 @@ enum VisibilityType { DYNAMIC, STATIC }
 @export var target_body: CollisionObject3D
 @export var visibility_height: float = 0.0
 @export_range(0.0, 1.0, 0.05) var explored_brightness: float = 0.35
+@export_range(1, 21, 2) var visibility_samples: int = 1
+@export var sample_width: float = 0.0
+@export_range(0.0, 1.0, 0.01) var visibility_update_interval: float = 0.0
 
+var visibility_update_timer: float = 0.0
 var visual_material: StandardMaterial3D
 var original_color: Color
 var last_visual_state: int = -1
@@ -23,7 +27,7 @@ func _ready() -> void:
 
 	initialise_static_material()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_instance_valid(visibility_manager):
 		visibility_manager = get_tree().get_first_node_in_group(
 			"visibility_manager"
@@ -31,6 +35,13 @@ func _physics_process(_delta: float) -> void:
 
 	if not is_instance_valid(visibility_manager):
 		return
+	if visibility_update_interval > 0.0:
+		visibility_update_timer -= delta
+
+		if visibility_update_timer > 0.0:
+			return
+
+		visibility_update_timer = visibility_update_interval
 
 	currently_visible = has_line_of_sight()
 
@@ -48,10 +59,31 @@ func has_line_of_sight() -> bool:
 	var target_position = global_position
 	target_position.y += visibility_height
 
-	return visibility_manager.is_position_visible(
-		target_position,
-		target_body
-	)
+	if visibility_samples <= 1 or sample_width <= 0.0:
+		return visibility_manager.is_position_visible(
+			target_position,
+			target_body
+		)
+
+	for i in range(visibility_samples):
+		var fraction = float(i) / float(visibility_samples - 1)
+		var offset = lerpf(
+			-sample_width / 2.0,
+			sample_width / 2.0,
+			fraction
+		)
+
+		var sample_position = target_position + (
+			global_basis.x.normalized() * offset
+		)
+
+		if visibility_manager.is_position_visible(
+			sample_position,
+			target_body
+		):
+			return true
+
+	return false
 
 func initialise_static_material() -> void:
 	if visibility_type != VisibilityType.STATIC:

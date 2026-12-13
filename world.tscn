@@ -42,15 +42,19 @@ shape = SubResource("BoxShape3D_w3mhk")
 
 [node name="Wall1" parent="NavigationRegion" unique_id=1286627764 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -5)
+exploration_visibility = false
 
 [node name="Wall2" parent="NavigationRegion" unique_id=1507915591 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0.1, 0)
+exploration_visibility = false
 
 [node name="Wall3" parent="NavigationRegion" unique_id=277148728 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0.1, 0)
+exploration_visibility = false
 
 [node name="Wall4" parent="NavigationRegion" unique_id=454159097 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
+exploration_visibility = false
 
 [node name="TrainingDummy" parent="NavigationRegion" unique_id=863780124 instance=ExtResource("6_dwbse")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.510515, 0.1, -2)
