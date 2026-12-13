@@ -1,19 +1,71 @@
 extends Area3D
 
+## Magical projectile that travels in a fixed direction,
+## detects collisions using a ShapeCast3D and applies damage.
+##
+## Records its original casting position so intelligent enemies
+## can investigate the source of an attack.
+
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+@export_group("Projectile")
+
+## Projectile travel speed in metres per second.
 @export var speed: float = 15.0
+
+## Maximum active lifetime of the projectile in seconds.
 @export var lifetime: float = 2.0
+
+@export_group("Combat")
+
+## Damage dealt when striking a damageable entity.
 @export var damage: int = 25
+
+@export_group("Visual Effects")
+
+## Visual effect spawned at the point of impact.
 @export var impact_scene: PackedScene
 
-var direction: Vector3 = Vector3.ZERO
-var caster: CharacterBody3D
+
+# ============================================================
+# NODE REFERENCES
+# ============================================================
 
 @onready var shape_cast: ShapeCast3D = $ShapeCast3D
 
+
+# ============================================================
+# RUNTIME STATE
+# ============================================================
+
+var direction: Vector3 = Vector3.ZERO
+var caster: CharacterBody3D
+var attack_origin: Vector3
+
+
+# ============================================================
+# INITIALISATION
+# ============================================================
+
+## Records the caster's position and prevents the projectile
+## from colliding with the character that created it.
 func _ready() -> void:
 	if is_instance_valid(caster):
+		attack_origin = caster.global_position
 		shape_cast.add_exception(caster)
+	else:
+		attack_origin = global_position
 
+
+# ============================================================
+# PROJECTILE MOVEMENT
+# ============================================================
+
+## Advances the projectile and performs swept collision detection
+## to prevent it from passing through obstacles at high speeds.
 func _physics_process(delta: float) -> void:
 	var movement = direction * speed * delta
 
@@ -27,9 +79,7 @@ func _physics_process(delta: float) -> void:
 		var collider = shape_cast.get_collider(0)
 		var impact_position = shape_cast.get_collision_point(0)
 
-		if is_instance_valid(collider):
-			if collider.has_method("take_damage"):
-				collider.take_damage(damage)
+		apply_impact_damage(collider)
 
 		spawn_impact(impact_position)
 		finish_projectile()
@@ -42,6 +92,31 @@ func _physics_process(delta: float) -> void:
 	if lifetime <= 0.0:
 		finish_projectile()
 
+
+# ============================================================
+# COMBAT
+# ============================================================
+
+## Applies damage to the impacted entity.
+##
+## Intelligent entities receive the original attack position.
+## Other damageable objects use the standard damage interface.
+func apply_impact_damage(collider: Object) -> void:
+	if not is_instance_valid(collider):
+		return
+
+	if collider.has_method("receive_attack"):
+		collider.receive_attack(damage, attack_origin)
+
+	elif collider.has_method("take_damage"):
+		collider.take_damage(damage)
+
+
+# ============================================================
+# VISUAL EFFECTS
+# ============================================================
+
+## Instantiates the configured impact effect at the collision point.
 func spawn_impact(impact_position: Vector3) -> void:
 	if impact_scene == null:
 		return
@@ -52,6 +127,9 @@ func spawn_impact(impact_position: Vector3) -> void:
 	impact.position = world.to_local(impact_position)
 	world.add_child(impact)
 
+
+## Stops projectile movement, collision and light emission,
+## allowing existing trail particles to fade before removal.
 func finish_projectile() -> void:
 	set_physics_process(false)
 

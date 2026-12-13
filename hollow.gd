@@ -61,6 +61,9 @@ var field_of_view: float = 120.0
 ## last known position after losing sight of them.
 @export var memory_duration: float = 5.0
 
+## Determines whether the Hollow investigates the origin
+## of an attack when receiving damage.
+@export var damage_awareness_enabled: bool = true
 
 @export_group("Combat")
 
@@ -390,7 +393,41 @@ func has_clear_line_of_sight() -> bool:
 
 	return result.is_empty()
 
+## Alerts the Hollow to the original position of an attack.
+##
+## The Hollow investigates this location rather than gaining
+## immediate knowledge of the player's current position.
+func investigate_attack_origin(attack_origin: Vector3) -> void:
+	if not is_instance_valid(player) or player.is_dead:
+		return
 
+	# Do not interrupt committed attacks or recovery phases.
+	if current_state == State.ATTACK_WINDUP \
+	or current_state == State.ATTACK_RECOVERY:
+		return
+
+	# Preserve more accurate information if the player
+	# is already within the Hollow's perception.
+	if can_see_player():
+		return
+
+	last_known_position = attack_origin
+	memory_timer = memory_duration
+	search_timer = 0.0
+	path_update_timer = 0.0
+
+	patrol_target_set = false
+	patrol_wait_timer = 0.0
+
+	# Turn towards the source of the incoming attack.
+	var direction = attack_origin - global_position
+	direction.y = 0.0
+
+	if direction.length() > 0.01:
+		look_at(global_position + direction, Vector3.UP)
+
+	# Reuse existing pursuit behaviour to investigate the source.
+	current_state = State.CHASE
 # ============================================================
 # CHASE BEHAVIOUR
 # ============================================================
@@ -448,6 +485,19 @@ func take_damage(amount: int) -> void:
 	if health <= 0:
 		queue_free()
 
+## Receives an attack containing damage and its original source
+## position, allowing the Hollow to react to unseen attackers.
+func receive_attack(amount: int, attack_origin: Vector3) -> void:
+	take_damage(amount)
+
+	# Dead enemies cannot investigate incoming attacks.
+	if health <= 0:
+		return
+
+	if amount <= 0 or not damage_awareness_enabled:
+		return
+
+	investigate_attack_origin(attack_origin)
 
 ## Begins an attack windup and turns the Hollow towards the player.
 ## Damage is not applied until the windup phase has completed.
