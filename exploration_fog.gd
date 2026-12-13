@@ -1,0 +1,101 @@
+extends MeshInstance3D
+
+@export var visibility_manager: VisibilityManager
+@export var fog_size: Vector2 = Vector2(120.0, 120.0)
+@export_range(1.0, 60.0, 1.0) var update_rate: float = 10.0
+
+var fog_image: Image
+var fog_texture: ImageTexture
+var fog_material: ShaderMaterial
+
+var texture_width: int
+var texture_height: int
+var origin_cell: Vector2i
+
+var update_timer: float = 0.0
+
+func _ready() -> void:
+	if not is_instance_valid(visibility_manager):
+		return
+	initialise_fog()
+
+
+func initialise_fog() -> void:
+	var cell_size = visibility_manager.exploration_cell_size
+
+	texture_width = ceili(fog_size.x / cell_size)
+	texture_height = ceili(fog_size.y / cell_size)
+
+	origin_cell = visibility_manager.world_to_cell(
+		global_position - Vector3(
+			fog_size.x / 2.0,
+			0.0,
+			fog_size.y / 2.0
+		)
+	)
+
+	fog_image = Image.create(
+		texture_width,
+		texture_height,
+		false,
+		Image.FORMAT_R8
+	)
+
+	fog_image.fill(Color.BLACK)
+
+	fog_texture = ImageTexture.create_from_image(fog_image)
+
+	fog_material = material_override as ShaderMaterial
+
+	if fog_material == null:
+		push_error("ExplorationFog requires a ShaderMaterial.")
+		return
+
+	fog_material = fog_material.duplicate() as ShaderMaterial
+	material_override = fog_material
+
+	fog_material.set_shader_parameter(
+		"visibility_texture",
+		fog_texture
+	)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(visibility_manager):
+		return
+
+	if fog_texture == null or fog_material == null:
+		return
+
+	update_timer -= delta
+
+	if update_timer > 0.0:
+		return
+
+	update_timer = 1.0 / update_rate
+
+	update_fog_texture()
+
+
+func update_fog_texture() -> void:
+	fog_image.fill(Color.BLACK)
+
+	for cell in visibility_manager.explored_cells:
+		set_cell_color(cell, Color(0.5, 0.5, 0.5))
+
+	for cell in visibility_manager.visible_cells:
+		set_cell_color(cell, Color.WHITE)
+
+	fog_texture.update(fog_image)
+
+
+func set_cell_color(cell: Vector2i, color: Color) -> void:
+	var pixel = cell - origin_cell
+
+	if pixel.x < 0 or pixel.x >= texture_width:
+		return
+
+	if pixel.y < 0 or pixel.y >= texture_height:
+		return
+
+	fog_image.set_pixel(pixel.x, pixel.y, color)

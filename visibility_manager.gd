@@ -9,6 +9,7 @@ class_name VisibilityManager
 @export_range(0.1, 2.0, 0.1) var exploration_cell_size: float = 0.5
 @export var debug_exploration: bool = false
 @export_range(1.0, 60.0, 1.0) var exploration_update_rate: float = 10.0
+@export var exploration_enabled: bool = true
 
 var exploration_update_timer: float = 0.0
 var explored_cells: Dictionary = {}
@@ -63,7 +64,7 @@ func get_visibility_polygon() -> PackedVector3Array:
 
 		points.append(cast_vision_ray(origin, target))
 
-	if exploration_update_timer <= 0.0:
+	if exploration_enabled and exploration_update_timer <= 0.0:
 		update_exploration(points)
 		exploration_update_timer = 1.0 / exploration_update_rate
 
@@ -152,10 +153,16 @@ func update_exploration(points: PackedVector3Array) -> void:
 				explored_cells[cell] = true
 
 func _physics_process(delta: float) -> void:
+	if not exploration_enabled:
+		return
+
 	exploration_update_timer = maxf(
 		exploration_update_timer - delta,
 		0.0
 	)
+
+	if exploration_update_timer <= 0.0:
+		get_visibility_polygon()
 
 	if not debug_exploration:
 		return

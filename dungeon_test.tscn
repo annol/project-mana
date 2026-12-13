@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cbpd4kastfycw" path="res://fog_of_war.gd" id="6_qwpnd"]
 [ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="7_wasra"]
 [ext_resource type="PackedScene" uid="uid://rjdehewyolh4" path="res://hud.tscn" id="8_tue8v"]
+[ext_resource type="Script" uid="uid://dhn1st5xxgbix" path="res://exploration_fog.gd" id="9_aek4q"]
 [ext_resource type="Script" uid="uid://dwujoirpu1is0" path="res://visibility_manager.gd" id="9_id7me"]
 [ext_resource type="Shader" uid="uid://bqhjjlcs2yb7m" path="res://exploration_fog.gdshader" id="9_nu745"]
 [ext_resource type="PackedScene" uid="uid://bbymvnd2htles" path="res://death_screen.tscn" id="9_t30v0"]
@@ -52,6 +53,9 @@ size = Vector3(1.5, 3, 1.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_y6m5f"]
 render_priority = 0
 shader = ExtResource("9_nu745")
+shader_parameter/fog_color = Color(0.015, 0.015, 0.02, 1)
+shader_parameter/explored_darkness = 0.65
+shader_parameter/unexplored_darkness = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_w3mhk"]
 size = Vector2(120, 120)
@@ -328,20 +332,22 @@ transform = Transform3D(0.8660254, 0.43301272, -0.25, 0, 0.49999997, 0.86602545,
 shadow_enabled = true
 
 [node name="FogOfWar" type="MeshInstance3D" parent="Systems" unique_id=589399288 node_paths=PackedStringArray("visibility_manager")]
+process_mode = 4
+visible = false
 script = ExtResource("6_qwpnd")
 visibility_manager = NodePath("../VisibilityManager")
 
 [node name="VisibilityManager" type="Node3D" parent="Systems" unique_id=1504730655 node_paths=PackedStringArray("player")]
 script = ExtResource("9_id7me")
 player = NodePath("../../Player")
-debug_exploration = true
 
-[node name="ExplorationFog" type="MeshInstance3D" parent="Systems" unique_id=1578275245]
+[node name="ExplorationFog" type="MeshInstance3D" parent="Systems" unique_id=1578275245 node_paths=PackedStringArray("visibility_manager")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-visible = false
 material_override = SubResource("ShaderMaterial_y6m5f")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_w3mhk")
+script = ExtResource("9_aek4q")
+visibility_manager = NodePath("../VisibilityManager")
 
 [node name="UI" type="Node" parent="." unique_id=984284088]
 

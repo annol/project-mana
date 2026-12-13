@@ -146,3 +146,4 @@ player = NodePath("../Player")
 [node name="VisibilityManager" type="Node3D" parent="." unique_id=1714408694 node_paths=PackedStringArray("player")]
 script = ExtResource("10_wse8f")
 player = NodePath("../Player")
+exploration_enabled = false
