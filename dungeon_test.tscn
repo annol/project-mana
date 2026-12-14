@@ -55,6 +55,7 @@ shader = ExtResource("9_nu745")
 shader_parameter/fog_color = Color(0.015, 0.015, 0.02, 1)
 shader_parameter/explored_darkness = 0.65
 shader_parameter/unexplored_darkness = 1.0
+shader_parameter/edge_softness = 0.150000007125
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_w3mhk"]
 size = Vector2(120, 120)

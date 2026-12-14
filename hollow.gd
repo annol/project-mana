@@ -135,7 +135,7 @@ var search_repeat_scan_duration: float = 1.0
 @export_range(0.0, 1.0, 0.05)
 var patrol_scan_chance: float = 0.75
 
-## Maximum rotation to either side of the original
+## Maximum rotation in degrees to either side of the original
 ## facing direction during a patrol scan.
 @export_range(0.0, 180.0, 5.0)
 var patrol_scan_angle: float = 45.0
@@ -159,6 +159,7 @@ var patrol_scan_angle: float = 45.0
 @onready var facing_indicator: MeshInstance3D = $Visuals/FacingIndicator
 @onready var debug_state_label: Label3D = $Visuals/DebugStateLabel
 @onready var debug_perception = $Visuals/DebugPerception
+
 
 # ============================================================
 # RUNTIME STATE
@@ -201,6 +202,7 @@ var enemy_material: StandardMaterial3D
 var normal_colour: Color
 
 var active_scan_duration: float = 0.0
+
 
 # ============================================================
 # INITIALISATION
@@ -245,11 +247,12 @@ func _ready() -> void:
 		field_of_view,
 		proximity_detection_range
 	)
-	
+
 	# Synchronise developer visualisations with the global debug state.
 	DebugManager.debug_mode_changed.connect(update_debug_visibility)
 
 	update_debug_visibility(DebugManager.debug_enabled)
+
 
 # ============================================================
 # PHYSICS AND STATE MACHINE
@@ -486,7 +489,7 @@ func investigate_attack_origin(attack_origin: Vector3) -> void:
 
 	# Reuse existing pursuit behaviour to investigate the source.
 	current_state = State.CHASE
-	
+
 	is_search_scanning = false
 # ============================================================
 # CHASE BEHAVIOUR
@@ -646,8 +649,6 @@ func pick_search_target() -> void:
 	navigation_agent.target_position = search_target
 
 
-## Processes the current search phase, either scanning the
-## surroundings or moving towards a selected search destination.
 ## Processes the current search phase, alternating between
 ## stationary visual scans and movement towards search destinations.
 func search_area(delta: float) -> void:
@@ -695,7 +696,6 @@ func start_search_scan(duration: float) -> void:
 
 ## Rotates the Hollow smoothly from side to side while stationary.
 ## Normal perception checks remain active throughout the scan.
-## Rotates the Hollow smoothly from side to side while stationary.
 ## Selects a new search destination once the scan is complete.
 func update_search_scan(delta: float) -> void:
 	search_scan_timer += delta
@@ -716,12 +716,11 @@ func update_search_scan(delta: float) -> void:
 		is_search_scanning = false
 		pick_search_target()
 
+
 # ============================================================
 # PATROL BEHAVIOUR
 # ============================================================
 
-## Follows the configured patrol waypoints in sequence,
-## waiting at each destination before continuing the route.
 ## Follows the configured patrol waypoints in sequence,
 ## optionally scanning the surroundings while waiting
 ## at each destination.
@@ -827,6 +826,7 @@ func update_patrol_scan() -> void:
 
 	global_rotation.y = patrol_scan_origin_yaw + scan_offset
 
+
 # ============================================================
 # NAVIGATION AVOIDANCE
 # ============================================================
@@ -890,6 +890,7 @@ func update_attack_visuals() -> void:
 
 		_:
 			enemy_material.albedo_color = normal_colour
+
 
 # ============================================================
 # DEVELOPER DEBUG TOOLS

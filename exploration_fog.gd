@@ -1,8 +1,27 @@
 extends MeshInstance3D
 
+## Renders three-state exploration fog using a reusable visibility texture.
+## Refreshes only when a new exploration revision is available.
+
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+@export_group("Fog Rendering")
+
+## Scene-local source of visibility grid data and timing metrics.
 @export var visibility_manager: VisibilityManager
+## World-space X/Z dimensions covered by the fog plane, in metres.
+## Keep these aligned with the PlaneMesh dimensions and grid origin.
 @export var fog_size: Vector2 = Vector2(120.0, 120.0)
+## Maximum texture refresh frequency in updates per second.
 @export_range(1.0, 60.0, 1.0) var update_rate: float = 10.0
+
+
+# ============================================================
+# RUNTIME STATE
+# ============================================================
 
 var fog_image: Image
 var fog_texture: ImageTexture
@@ -17,12 +36,20 @@ var update_timer: float = 0.0
 ## Most recent exploration revision rendered into the fog texture.
 var last_rendered_revision: int = -1
 
+
+# ============================================================
+# INITIALISATION
+# ============================================================
+
+## Initialises the fog resources when a visibility manager is assigned.
 func _ready() -> void:
 	if not is_instance_valid(visibility_manager):
 		return
 	initialise_fog()
 
 
+## Allocates the single-channel image and reusable texture, then assigns
+## a private shader material to this renderer.
 func initialise_fog() -> void:
 	var cell_size = visibility_manager.exploration_cell_size
 
@@ -63,6 +90,10 @@ func initialise_fog() -> void:
 	)
 
 
+# ============================================================
+# PROCESSING
+# ============================================================
+
 ## Refreshes the fog texture when new exploration data is available.
 ##
 ## Respects the configured update frequency while avoiding
@@ -90,6 +121,10 @@ func _physics_process(delta: float) -> void:
 
 	last_rendered_revision = visibility_manager.exploration_revision
 
+
+# ============================================================
+# TEXTURE GENERATION
+# ============================================================
 
 ## Rebuilds the visibility texture from the exploration grid.
 ##
@@ -121,6 +156,7 @@ func update_fog_texture() -> void:
 	)
 
 
+## Writes an exploration cell to the image if it falls within its bounds.
 func set_cell_color(cell: Vector2i, color: Color) -> void:
 	var pixel = cell - origin_cell
 

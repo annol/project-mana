@@ -1,14 +1,39 @@
 extends Node3D
 class_name VisibilityManager
 
+## Centralises player line-of-sight queries, level exploration memory
+## and timing metrics shared by the fog renderer and debug panel.
+
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+@export_group("Vision")
+
+## Player used as the origin of visibility queries.
 @export var player: CharacterBody3D
+## Number of evenly spaced rays used to build the visibility polygon.
 @export var ray_count: int = 360
+## Maximum horizontal visibility distance in metres.
 @export var view_distance: float = 40.0
+## Height of the visibility ray origin above the player.
 @export var eye_height: float = 1.5
+## Physics layers that obstruct player visibility.
 @export_flags_3d_physics var vision_mask: int = 2
-@export_range(0.1, 2.0, 0.1) var exploration_cell_size: float = 0.5
+
+@export_group("Exploration")
+
+## World-space size of each exploration grid cell in metres.
+## Smaller cells improve fog boundary detail at increased cost
+## to exploration processing and texture memory.
+@export_range(0.1, 2.0, 0.05)
+var exploration_cell_size: float = 0.25
+## Prints visible and explored cell counts once per second.
 @export var debug_exploration: bool = false
+## Maximum scheduled exploration updates per second.
 @export_range(1.0, 60.0, 1.0) var exploration_update_rate: float = 10.0
+## Enables exploration memory; disable for the legacy sandbox.
 @export var exploration_enabled: bool = true
 
 ## Skips redundant exploration calculations when the player
@@ -18,6 +43,11 @@ class_name VisibilityManager
 ## Minimum movement distance required to refresh exploration.
 @export_range(0.0, 0.5, 0.01)
 var exploration_movement_threshold: float = 0.05
+
+
+# ============================================================
+# RUNTIME STATE
+# ============================================================
 
 var exploration_update_timer: float = 0.0
 var explored_cells: Dictionary = {}
@@ -32,6 +62,7 @@ var exploration_dirty: bool = true
 ## Revision number identifying the latest exploration update.
 ## Allows renderers to detect new visibility data efficiently.
 var exploration_revision: int = 0
+
 
 # ============================================================
 # PERFORMANCE METRICS
@@ -49,16 +80,36 @@ var visibility_total_peak_ms: float = 0.0
 var fog_texture_time_ms: float = 0.0
 var fog_texture_peak_ms: float = 0.0
 
+## Number of cells filled by the most recent scanline rasterisation.
 var evaluated_cell_count: int = 0
+
+
+# ============================================================
+# VISIBILITY STATES
+# ============================================================
 
 enum VisibilityState { UNEXPLORED, EXPLORED, VISIBLE }
 
+
+# ============================================================
+# INITIALISATION
+# ============================================================
+
+## Registers this scene-local manager for visibility consumers.
 func _ready() -> void:
 	add_to_group("visibility_manager")
 
+
+# ============================================================
+# VISION QUERIES
+# ============================================================
+
+## Returns the world-space eye position of the assigned player.
 func get_eye_position() -> Vector3:
 	return player.global_position + Vector3.UP * eye_height
 
+## Casts against configured vision blockers, ignoring the player and
+## an optional target body. Returns the hit position or requested endpoint.
 func cast_vision_ray(
 	origin: Vector3,
 	target: Vector3,
@@ -130,6 +181,7 @@ func get_visibility_polygon() -> PackedVector3Array:
 
 	return points
 
+## Tests the horizontal range and unobstructed line of sight to a point.
 func is_position_visible(
 	target: Vector3,
 	excluded_body: CollisionObject3D = null
@@ -150,12 +202,19 @@ func is_position_visible(
 
 	return hit_position.is_equal_approx(target)
 
+
+# ============================================================
+# GRID COORDINATES
+# ============================================================
+
+## Converts world X/Z coordinates to a grid cell, including negative coordinates.
 func world_to_cell(world_position: Vector3) -> Vector2i:
 	return Vector2i(
 		floori(world_position.x / exploration_cell_size),
 		floori(world_position.z / exploration_cell_size)
 	)
 
+## Returns the world-space centre of a cell at ground height.
 func cell_to_world(cell: Vector2i) -> Vector3:
 	return Vector3(
 		(float(cell.x) + 0.5) * exploration_cell_size,
@@ -163,6 +222,7 @@ func cell_to_world(cell: Vector2i) -> Vector3:
 		(float(cell.y) + 0.5) * exploration_cell_size
 	)
 
+## Returns the current or remembered visibility state of a world position.
 func get_visibility_state(world_position: Vector3) -> VisibilityState:
 	var cell = world_to_cell(world_position)
 
@@ -173,6 +233,11 @@ func get_visibility_state(world_position: Vector3) -> VisibilityState:
 		return VisibilityState.EXPLORED
 
 	return VisibilityState.UNEXPLORED
+
+
+# ============================================================
+# EXPLORATION RASTERISATION
+# ============================================================
 
 ## Updates exploration memory using scanline polygon rasterisation.
 ##
@@ -281,9 +346,14 @@ func update_exploration(points: PackedVector3Array) -> void:
 		exploration_peak_ms,
 		exploration_time_ms
 	)
-	
+
 	# Notify consumers that fresh exploration data is available.
 	exploration_revision += 1
+
+
+# ============================================================
+# EXPLORATION SCHEDULING
+# ============================================================
 
 ## Schedules exploration updates while avoiding redundant
 ## calculations when the player and environment remain unchanged.

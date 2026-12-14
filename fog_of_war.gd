@@ -1,12 +1,36 @@
 extends MeshInstance3D
 
+## Legacy two-state fog renderer retained for the original sandbox.
+## Generates an opaque mesh between the visible polygon and outer radius.
+
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+@export_group("Legacy Fog")
+
+## Scene-local manager supplying the current visibility polygon.
 @export var visibility_manager: VisibilityManager
+## Outer radius of the fog mesh in metres.
 @export var fog_distance: float = 60.0
+## World-space Y coordinate of the fog surface.
 @export var fog_height: float = 0.12
+
+
+# ============================================================
+# RUNTIME STATE
+# ============================================================
 
 var fog_mesh := ImmediateMesh.new()
 var fog_material := StandardMaterial3D.new()
 
+
+# ============================================================
+# INITIALISATION
+# ============================================================
+
+## Initialises the runtime mesh and unshaded fog material.
 func _ready() -> void:
 	mesh = fog_mesh
 
@@ -16,12 +40,24 @@ func _ready() -> void:
 
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+
+# ============================================================
+# PROCESSING
+# ============================================================
+
+## Refreshes the legacy fog each physics tick when a manager is assigned.
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(visibility_manager):
 		return
 
 	update_fog()
 
+
+# ============================================================
+# GEOMETRY GENERATION
+# ============================================================
+
+## Builds a ring of triangles between the visibility polygon and outer radius.
 func update_fog() -> void:
 	var visibility_points = visibility_manager.get_visibility_polygon()
 	var point_count = visibility_points.size()
