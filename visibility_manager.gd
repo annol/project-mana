@@ -29,6 +29,10 @@ var last_exploration_position: Vector3
 var has_exploration_sample: bool = false
 var exploration_dirty: bool = true
 
+## Revision number identifying the latest exploration update.
+## Allows renderers to detect new visibility data efficiently.
+var exploration_revision: int = 0
+
 # ============================================================
 # PERFORMANCE METRICS
 # ============================================================
@@ -277,6 +281,9 @@ func update_exploration(points: PackedVector3Array) -> void:
 		exploration_peak_ms,
 		exploration_time_ms
 	)
+	
+	# Notify consumers that fresh exploration data is available.
+	exploration_revision += 1
 
 ## Schedules exploration updates while avoiding redundant
 ## calculations when the player and environment remain unchanged.

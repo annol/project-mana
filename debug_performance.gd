@@ -182,5 +182,9 @@ func get_visibility_statistics() -> String:
 	output += "Configured update rate: %.0f Hz" % (
 		visibility_manager.exploration_update_rate
 	)
+	
+	output += "\nExploration revision: %d" % (
+	visibility_manager.exploration_revision
+	)
 
 	return output

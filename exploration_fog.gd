@@ -14,6 +14,9 @@ var origin_cell: Vector2i
 
 var update_timer: float = 0.0
 
+## Most recent exploration revision rendered into the fog texture.
+var last_rendered_revision: int = -1
+
 func _ready() -> void:
 	if not is_instance_valid(visibility_manager):
 		return
@@ -60,6 +63,10 @@ func initialise_fog() -> void:
 	)
 
 
+## Refreshes the fog texture when new exploration data is available.
+##
+## Respects the configured update frequency while avoiding
+## redundant image processing and texture uploads.
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(visibility_manager):
 		return
@@ -67,14 +74,21 @@ func _physics_process(delta: float) -> void:
 	if fog_texture == null or fog_material == null:
 		return
 
-	update_timer -= delta
+	update_timer = maxf(update_timer - delta, 0.0)
 
 	if update_timer > 0.0:
+		return
+
+	# Skip processing when the current exploration revision
+	# has already been rendered.
+	if last_rendered_revision == visibility_manager.exploration_revision:
 		return
 
 	update_timer = 1.0 / update_rate
 
 	update_fog_texture()
+
+	last_rendered_revision = visibility_manager.exploration_revision
 
 
 ## Rebuilds the visibility texture from the exploration grid.
