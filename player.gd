@@ -1,17 +1,56 @@
 
 extends CharacterBody3D
 
+## Handles player movement, cursor-directed spell casting,
+## health, mana regeneration and death notification.
+
+
+# ============================================================
+# SIGNALS
+# ============================================================
+
+## Emitted once when the player dies.
 signal died
 
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+@export_group("Movement")
+
+## Player movement speed in metres per second.
 @export var move_speed: float = 5.0
+## Minimum cursor-target distance required for movement.
 @export var stop_distance: float = 0.15
+
+@export_group("Spell Casting")
+
+## Scene instantiated when the player successfully casts a spell.
 @export var projectile_scene: PackedScene
+## Projectile spawn height above the player in metres.
 @export var cast_height: float = 1.2
+
+@export_group("Vitals")
+
+## Maximum player health.
 @export var max_health: int = 100
+## Maximum player mana.
 @export var max_mana: float = 100.0
+## Mana restored per second while alive.
 @export var mana_regeneration: float = 5.0
+
+@export_group("Spell Costs")
+
+## Mana consumed per successful spell cast.
 @export var spell_mana_cost: float = 10.0
+## Minimum time in seconds between successful casts.
 @export var spell_cooldown: float = 0.35
+
+
+# ============================================================
+# RUNTIME STATE
+# ============================================================
 
 var mana: float
 var spell_timer: float = 0.0
@@ -19,15 +58,22 @@ var spell_timer: float = 0.0
 var health: int
 var is_dead: bool = false
 
+
+# ============================================================
+# PHYSICS AND MOVEMENT
+# ============================================================
+
+## Regenerates mana, advances cooldowns and handles movement and casting
+## input while the player is alive.
 func _physics_process(delta: float) -> void:
-	# Check the player is alive
+	# Ignore movement and casting input after death.
 	if is_dead:
 		return
-		
+
 	mana = minf(mana + mana_regeneration * delta, max_mana)
 	spell_timer = maxf(spell_timer - delta, 0.0)
-	
-	# Apply gravity.
+
+	# Apply gravity while airborne.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -62,6 +108,12 @@ func _physics_process(delta: float) -> void:
 		cast_spell()
 	move_and_slide()
 
+
+# ============================================================
+# SPELL CASTING
+# ============================================================
+
+## Validates resources and aim, spawns the projectile and consumes mana.
 func cast_spell() -> void:
 	if is_dead:
 		return
@@ -110,10 +162,22 @@ func cast_spell() -> void:
 	mana -= spell_mana_cost
 	spell_timer = spell_cooldown
 
+
+# ============================================================
+# INITIALISATION
+# ============================================================
+
+## Initialises health and mana to their configured maximums.
 func _ready() -> void:
 	health = max_health
 	mana = max_mana
 
+
+# ============================================================
+# HEALTH AND DEATH
+# ============================================================
+
+## Applies incoming damage and triggers death when health reaches zero.
 func take_damage(amount: int) -> void:
 	if is_dead:
 		return
@@ -124,6 +188,7 @@ func take_damage(amount: int) -> void:
 	if health <= 0:
 		die()
 
+## Stops player movement and emits the death signal once.
 func die() -> void:
 	if is_dead:
 		return

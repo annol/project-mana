@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://3ux23dwdq014" path="res://hollow.tscn" id="7_pkg7o"]
 [ext_resource type="PackedScene" uid="uid://rjdehewyolh4" path="res://hud.tscn" id="8_gbfbk"]
 [ext_resource type="PackedScene" uid="uid://bbymvnd2htles" path="res://death_screen.tscn" id="9_ioo17"]
+[ext_resource type="Script" uid="uid://dwujoirpu1is0" path="res://visibility_manager.gd" id="10_wse8f"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_gbfbk"]
 vertices = PackedVector3Array(-5.75, 0.4, -2.75, -4.75, 0.4, -3, -3, 0.4, -4.75, -2.75, 0.4, -5.75, -1.5, 0.4, -14.5, -14.5, 0.4, -14.5, -14.5, 0.4, -1.5, -5.75, 0.4, -1.25, -1.25, 0.4, -5.75, 1.5, 0.4, -5.75, 1.75, 0.4, -14.5, 3.5, 0.4, -2.75, 3.5, 0.4, -1.75, 4.25, 0.4, -1.75, 4.25, 0.4, -2.75, 3.25, 0.4, -5.5, 5.5, 0.4, -3, 14.5, 0.4, -1.5, 14.5, 0.4, -14.5, 3.25, 0.4, -4.5, 2.25, 0.4, -4.25, 2.5, 0.4, -3, 5.75, 0.4, -1.25, 3.25, 0.4, -1, 4.25, 0.4, 3, 1.5, 0.4, -2.75, -2.75, 0.4, -4.25, 3, 0.4, 4.25, 3.25, 0.4, 4.75, 4.75, 0.4, 3.25, 1.5, 0.4, -1.25, -4.25, 0.4, 3, -4.75, 0.4, 3.25, -3, 0.4, 4.75, -2.75, 0.4, 4.25, -4.25, 0.4, -2.75, -14.5, 0.4, 1.75, -5.75, 0.4, 1.5, 5.75, 0.4, 1.5, 14.5, 0.4, 1.75, -2.75, 0.4, 5.75, -5.75, 0.4, 3, -14.5, 0.4, 14.5, -1.5, 0.4, 14.5, -1.25, 0.4, 5.75, 3, 0.4, 5.75, 5.75, 0.4, 3, 1.75, 0.4, 14.5, 14.5, 0.4, 14.5, 1.5, 0.4, 5.75)
@@ -41,15 +42,19 @@ shape = SubResource("BoxShape3D_w3mhk")
 
 [node name="Wall1" parent="NavigationRegion" unique_id=1286627764 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -5)
+exploration_visibility = false
 
 [node name="Wall2" parent="NavigationRegion" unique_id=1507915591 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0.1, 0)
+exploration_visibility = false
 
 [node name="Wall3" parent="NavigationRegion" unique_id=277148728 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0.1, 0)
+exploration_visibility = false
 
 [node name="Wall4" parent="NavigationRegion" unique_id=454159097 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
+exploration_visibility = false
 
 [node name="TrainingDummy" parent="NavigationRegion" unique_id=863780124 instance=ExtResource("6_dwbse")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.510515, 0.1, -2)
@@ -84,10 +89,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6245766, 0.1, 3)
 player = NodePath("../Player")
 patrol_route = NodePath("../Hollow3Patrol")
 
-[node name="FogOfWar" type="MeshInstance3D" parent="." unique_id=589399288 node_paths=PackedStringArray("player")]
+[node name="FogOfWar" type="MeshInstance3D" parent="." unique_id=589399288 node_paths=PackedStringArray("visibility_manager")]
 script = ExtResource("5_036b0")
-player = NodePath("../Player")
-view_distance = 40.0
+visibility_manager = NodePath("../VisibilityManager")
 
 [node name="VisibilityTest" type="MeshInstance3D" parent="." unique_id=476444728 node_paths=PackedStringArray("observer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -7)
@@ -142,3 +146,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.1, -3)
 
 [node name="DeathScreen" parent="." unique_id=273577796 node_paths=PackedStringArray("player") instance=ExtResource("9_ioo17")]
 player = NodePath("../Player")
+
+[node name="VisibilityManager" type="Node3D" parent="." unique_id=1714408694 node_paths=PackedStringArray("player")]
+script = ExtResource("10_wse8f")
+player = NodePath("../Player")
+exploration_enabled = false

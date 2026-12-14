@@ -80,34 +80,34 @@ Establish a complete, playable combat and exploration experience.
 - [x] Standalone release builds
 
 ## v0.3.0 — Into the Shadows
-**Status: In-progress**
+**Status: Compplete**
 
 Develop atmospheric exploration and tactical enemy perception.
 
 ### Exploration and visibility
 
-- [ ] Centralised visibility system
-- [ ] Persistent exploration memory
-- [ ] Three-state fog of war
+- [*] Centralised visibility system
+- [*] Persistent exploration memory
+- [*] Three-state fog of war
   - Unexplored areas remain concealed
   - Previously explored areas remain dimly visible
   - Currently visible areas are fully revealed
-- [ ] Persistent static environment visibility
-- [ ] Dynamic entity visibility
-- [ ] Improved wall and environmental prop concealment
-- [ ] Interior and exterior visibility transitions
-- [ ] Visibility performance optimisation
+- [*] Persistent static environment visibility
+- [*] Dynamic entity visibility
+- [*] Improved wall and environmental prop concealment
+- [*] Interior and exterior visibility transitions
+- [*] Visibility performance optimisation
 
 ### Enemy perception
 
-- [ ] Configurable directional vision cones
-- [ ] Enemy front and rear awareness
-- [ ] Close-range proximity detection
-- [ ] Directional enemy searching
-- [ ] Improved enemy turning behaviour
-- [ ] Stealth and tactical positioning
-- [ ] Enemy perception debugging tools
-- [ ] Exploration and stealth testing
+- [*] Configurable directional vision cones
+- [*] Enemy front and rear awareness
+- [*] Close-range proximity detection
+- [*] Directional enemy searching
+- [*] Improved enemy turning behaviour
+- [*] Stealth and tactical positioning
+- [*] Enemy perception debugging tools
+- [*] Exploration and stealth testing
 
 ## v0.4.0 — Arcane Arts
 **Status: Proposed**
