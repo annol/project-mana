@@ -132,7 +132,55 @@ func update_statistics() -> void:
 				"Explored cells: %d"
 				% visibility_manager.explored_cells.size()
 			)
+			output += get_visibility_statistics()
 		else:
 			output += "\nExploration: Disabled"
 
 	stats_label.text = output
+
+## Formats detailed visibility subsystem timing measurements.
+## Includes latest execution times, session peaks and grid workload.
+func get_visibility_statistics() -> String:
+	var output: String = "\n\nVISIBILITY PERFORMANCE\n"
+
+	output += "Raycasting: %.2f ms\n" % (
+		visibility_manager.polygon_time_ms
+	)
+
+	output += "Raycasting peak: %.2f ms\n" % (
+		visibility_manager.polygon_peak_ms
+	)
+
+	output += "Exploration: %.2f ms\n" % (
+		visibility_manager.exploration_time_ms
+	)
+
+	output += "Exploration peak: %.2f ms\n" % (
+		visibility_manager.exploration_peak_ms
+	)
+
+	output += "Visibility total: %.2f ms\n" % (
+		visibility_manager.visibility_total_time_ms
+	)
+
+	output += "Visibility peak: %.2f ms\n" % (
+		visibility_manager.visibility_total_peak_ms
+	)
+
+	output += "Fog texture: %.2f ms\n" % (
+		visibility_manager.fog_texture_time_ms
+	)
+
+	output += "Fog texture peak: %.2f ms\n" % (
+		visibility_manager.fog_texture_peak_ms
+	)
+
+	output += "\nCells evaluated: %d\n" % (
+		visibility_manager.evaluated_cell_count
+	)
+
+	output += "Configured update rate: %.0f Hz" % (
+		visibility_manager.exploration_update_rate
+	)
+
+	return output

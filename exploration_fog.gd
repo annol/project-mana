@@ -77,16 +77,34 @@ func _physics_process(delta: float) -> void:
 	update_fog_texture()
 
 
+## Rebuilds the visibility texture from the exploration grid.
+##
+## Encodes unexplored, explored and currently visible cells,
+## then records the CPU-side texture update time.
 func update_fog_texture() -> void:
+	var start_time: int = Time.get_ticks_usec()
+
 	fog_image.fill(Color.BLACK)
 
+	# Previously discovered cells use the intermediate value.
 	for cell in visibility_manager.explored_cells:
 		set_cell_color(cell, Color(0.5, 0.5, 0.5))
 
+	# Currently visible cells override their explored state.
 	for cell in visibility_manager.visible_cells:
 		set_cell_color(cell, Color.WHITE)
 
+	# Update the existing GPU texture rather than creating a new one.
 	fog_texture.update(fog_image)
+
+	visibility_manager.fog_texture_time_ms = float(
+		Time.get_ticks_usec() - start_time
+	) / 1000.0
+
+	visibility_manager.fog_texture_peak_ms = maxf(
+		visibility_manager.fog_texture_peak_ms,
+		visibility_manager.fog_texture_time_ms
+	)
 
 
 func set_cell_color(cell: Vector2i, color: Color) -> void:

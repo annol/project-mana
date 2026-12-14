@@ -11,10 +11,41 @@ class_name VisibilityManager
 @export_range(1.0, 60.0, 1.0) var exploration_update_rate: float = 10.0
 @export var exploration_enabled: bool = true
 
+## Skips redundant exploration calculations when the player
+## remains stationary and vision-blocking geometry is unchanged.
+@export var skip_stationary_updates: bool = true
+
+## Minimum movement distance required to refresh exploration.
+@export_range(0.0, 0.5, 0.01)
+var exploration_movement_threshold: float = 0.05
+
 var exploration_update_timer: float = 0.0
 var explored_cells: Dictionary = {}
 var visible_cells: Dictionary = {}
 var exploration_debug_timer: float = 0.0
+
+# Exploration update tracking.
+var last_exploration_position: Vector3
+var has_exploration_sample: bool = false
+var exploration_dirty: bool = true
+
+# ============================================================
+# PERFORMANCE METRICS
+# ============================================================
+
+var polygon_time_ms: float = 0.0
+var polygon_peak_ms: float = 0.0
+
+var exploration_time_ms: float = 0.0
+var exploration_peak_ms: float = 0.0
+
+var visibility_total_time_ms: float = 0.0
+var visibility_total_peak_ms: float = 0.0
+
+var fog_texture_time_ms: float = 0.0
+var fog_texture_peak_ms: float = 0.0
+
+var evaluated_cell_count: int = 0
 
 enum VisibilityState { UNEXPLORED, EXPLORED, VISIBLE }
 
@@ -48,6 +79,9 @@ func cast_vision_ray(
 
 	return target
 
+## Generates the player's visibility polygon using radial raycasts.
+## Updates exploration memory at the configured update frequency.
+## Records polygon and combined exploration processing times.
 func get_visibility_polygon() -> PackedVector3Array:
 	var points := PackedVector3Array()
 
@@ -55,18 +89,40 @@ func get_visibility_polygon() -> PackedVector3Array:
 		visible_cells.clear()
 		return points
 
-	var origin = get_eye_position()
+	var start_time: int = Time.get_ticks_usec()
+	var origin: Vector3 = get_eye_position()
 
 	for i in range(ray_count):
-		var angle = TAU * float(i) / ray_count
-		var direction = Vector3(cos(angle), 0, sin(angle))
-		var target = origin + direction * view_distance
+		var angle: float = TAU * float(i) / ray_count
+		var direction := Vector3(cos(angle), 0, sin(angle))
+		var target: Vector3 = origin + direction * view_distance
 
 		points.append(cast_vision_ray(origin, target))
+
+	# Measure polygon generation independently of exploration.
+	polygon_time_ms = float(
+		Time.get_ticks_usec() - start_time
+	) / 1000.0
+
+	polygon_peak_ms = maxf(
+		polygon_peak_ms,
+		polygon_time_ms
+	)
 
 	if exploration_enabled and exploration_update_timer <= 0.0:
 		update_exploration(points)
 		exploration_update_timer = 1.0 / exploration_update_rate
+
+		# Record the combined cost of polygon generation
+		# and exploration grid processing.
+		visibility_total_time_ms = float(
+			Time.get_ticks_usec() - start_time
+		) / 1000.0
+
+		visibility_total_peak_ms = maxf(
+			visibility_total_peak_ms,
+			visibility_total_time_ms
+		)
 
 	return points
 
@@ -114,36 +170,54 @@ func get_visibility_state(world_position: Vector3) -> VisibilityState:
 
 	return VisibilityState.UNEXPLORED
 
+## Updates currently visible and previously explored terrain cells.
+##
+## Evaluates cell centres within the visibility polygon's bounding
+## rectangle and records processing time and candidate cell count.
 func update_exploration(points: PackedVector3Array) -> void:
+	var start_time: int = Time.get_ticks_usec()
+
 	visible_cells.clear()
+	evaluated_cell_count = 0
 
 	if points.size() < 3:
+		exploration_time_ms = 0.0
 		return
 
+	# Project the 3D visibility polygon onto the horizontal plane.
 	var polygon := PackedVector2Array()
 
 	for point in points:
 		polygon.append(Vector2(point.x, point.z))
 
+	# Calculate the bounding rectangle of the visibility polygon.
 	var bounds := Rect2(polygon[0], Vector2.ZERO)
 
 	for point in polygon:
 		bounds = bounds.expand(point)
 
-	var min_cell = world_to_cell(
+	var min_cell: Vector2i = world_to_cell(
 		Vector3(bounds.position.x, 0.0, bounds.position.y)
 	)
 
-	var max_cell = world_to_cell(
+	var max_cell: Vector2i = world_to_cell(
 		Vector3(bounds.end.x, 0.0, bounds.end.y)
 	)
 
+	# Calculate the number of candidate cells without introducing
+	# additional work inside the nested processing loops.
+	evaluated_cell_count = (
+		(max_cell.x - min_cell.x + 1)
+		* (max_cell.y - min_cell.y + 1)
+	)
+
+	# Evaluate each candidate cell against the visibility polygon.
 	for x in range(min_cell.x, max_cell.x + 1):
 		for z in range(min_cell.y, max_cell.y + 1):
-			var cell = Vector2i(x, z)
-			var world_position = cell_to_world(cell)
+			var cell := Vector2i(x, z)
+			var world_position: Vector3 = cell_to_world(cell)
 
-			var point = Vector2(
+			var point := Vector2(
 				world_position.x,
 				world_position.z
 			)
@@ -152,6 +226,18 @@ func update_exploration(points: PackedVector3Array) -> void:
 				visible_cells[cell] = true
 				explored_cells[cell] = true
 
+	# Record the latest and peak exploration processing times.
+	exploration_time_ms = float(
+		Time.get_ticks_usec() - start_time
+	) / 1000.0
+
+	exploration_peak_ms = maxf(
+		exploration_peak_ms,
+		exploration_time_ms
+	)
+
+## Schedules exploration updates while avoiding redundant
+## calculations when the player and environment remain unchanged.
 func _physics_process(delta: float) -> void:
 	if not exploration_enabled:
 		return
@@ -162,7 +248,14 @@ func _physics_process(delta: float) -> void:
 	)
 
 	if exploration_update_timer <= 0.0:
-		get_visibility_polygon()
+		if should_update_exploration():
+			get_visibility_polygon()
+
+			last_exploration_position = player.global_position
+			has_exploration_sample = true
+			exploration_dirty = false
+		else:
+			exploration_update_timer = 1.0 / exploration_update_rate
 
 	if not debug_exploration:
 		return
@@ -176,3 +269,31 @@ func _physics_process(delta: float) -> void:
 			"Visible cells: ", visible_cells.size(),
 			" | Explored cells: ", explored_cells.size()
 		)
+
+## Determines whether exploration data requires refreshing.
+##
+## A refresh is required when the player moves sufficiently,
+## the visibility environment changes or no previous sample exists.
+func should_update_exploration() -> bool:
+	if not is_instance_valid(player):
+		return false
+
+	if not has_exploration_sample or exploration_dirty:
+		return true
+
+	if not skip_stationary_updates:
+		return true
+
+	var movement_distance: float = player.global_position.distance_to(
+		last_exploration_position
+	)
+
+	return movement_distance > exploration_movement_threshold
+
+## Invalidates the current exploration data so that visibility
+## is recalculated during the next scheduled update.
+##
+## Intended for doors, moving obstacles and other geometry
+## changes that affect the player's line of sight.
+func invalidate_exploration() -> void:
+	exploration_dirty = true
