@@ -170,10 +170,11 @@ func get_visibility_state(world_position: Vector3) -> VisibilityState:
 
 	return VisibilityState.UNEXPLORED
 
-## Updates currently visible and previously explored terrain cells.
+## Updates exploration memory using scanline polygon rasterisation.
 ##
-## Evaluates cell centres within the visibility polygon's bounding
-## rectangle and records processing time and candidate cell count.
+## Calculates polygon intersections for each horizontal grid row
+## and fills the visible spans directly, avoiding individual
+## point-in-polygon tests for every candidate cell.
 func update_exploration(points: PackedVector3Array) -> void:
 	var start_time: int = Time.get_ticks_usec()
 
@@ -184,13 +185,13 @@ func update_exploration(points: PackedVector3Array) -> void:
 		exploration_time_ms = 0.0
 		return
 
-	# Project the 3D visibility polygon onto the horizontal plane.
 	var polygon := PackedVector2Array()
 
+	# Project the visibility polygon onto the horizontal plane.
 	for point in points:
 		polygon.append(Vector2(point.x, point.z))
 
-	# Calculate the bounding rectangle of the visibility polygon.
+	# Calculate the polygon's bounding rectangle.
 	var bounds := Rect2(polygon[0], Vector2.ZERO)
 
 	for point in polygon:
@@ -204,25 +205,66 @@ func update_exploration(points: PackedVector3Array) -> void:
 		Vector3(bounds.end.x, 0.0, bounds.end.y)
 	)
 
-	# Calculate the number of candidate cells without introducing
-	# additional work inside the nested processing loops.
-	evaluated_cell_count = (
-		(max_cell.x - min_cell.x + 1)
-		* (max_cell.y - min_cell.y + 1)
-	)
+	var polygon_size: int = polygon.size()
 
-	# Evaluate each candidate cell against the visibility polygon.
-	for x in range(min_cell.x, max_cell.x + 1):
-		for z in range(min_cell.y, max_cell.y + 1):
-			var cell := Vector2i(x, z)
-			var world_position: Vector3 = cell_to_world(cell)
+	# Process horizontal rows through the centres of grid cells.
+	for z in range(min_cell.y, max_cell.y + 1):
+		var scan_z: float = (
+			float(z) + 0.5
+		) * exploration_cell_size
 
-			var point := Vector2(
-				world_position.x,
-				world_position.z
+		var intersections := PackedFloat64Array()
+
+		# Find intersections between the scanline and polygon edges.
+		for i in range(polygon_size):
+			var a: Vector2 = polygon[i]
+			var b: Vector2 = polygon[(i + 1) % polygon_size]
+
+			# Use a half-open interval to avoid counting shared
+			# polygon vertices twice.
+			if (a.y > scan_z) == (b.y > scan_z):
+				continue
+
+			var fraction: float = (
+				(scan_z - a.y) / (b.y - a.y)
 			)
 
-			if Geometry2D.is_point_in_polygon(point, polygon):
+			var intersection_x: float = lerpf(
+				a.x,
+				b.x,
+				fraction
+			)
+
+			intersections.append(intersection_x)
+
+		intersections.sort()
+
+		# Each pair describes a visible horizontal span.
+		for i in range(0, intersections.size() - 1, 2):
+			var left: float = intersections[i]
+			var right: float = intersections[i + 1]
+
+			# Convert the visible span into cell-centre coordinates.
+			var start_x: int = ceili(
+				left / exploration_cell_size - 0.5
+			)
+
+			var end_x: int = floori(
+				right / exploration_cell_size - 0.5
+			)
+
+			start_x = maxi(start_x, min_cell.x)
+			end_x = mini(end_x, max_cell.x)
+
+			if end_x < start_x:
+				continue
+
+			# Fill only cells contained within the visible span.
+			evaluated_cell_count += end_x - start_x + 1
+
+			for x in range(start_x, end_x + 1):
+				var cell := Vector2i(x, z)
+
 				visible_cells[cell] = true
 				explored_cells[cell] = true
 

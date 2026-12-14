@@ -175,7 +175,7 @@ func get_visibility_statistics() -> String:
 		visibility_manager.fog_texture_peak_ms
 	)
 
-	output += "\nCells evaluated: %d\n" % (
+	output += "\nCells rasterised: %d\n" % (
 		visibility_manager.evaluated_cell_count
 	)
 
