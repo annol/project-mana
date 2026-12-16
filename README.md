@@ -80,7 +80,7 @@ Establish a complete, playable combat and exploration experience.
 - [x] Standalone release builds
 
 ## v0.3.0 — Into the Shadows
-**Status: Compplete**
+**Status: Complete**
 
 Develop atmospheric exploration and tactical enemy perception.
 
