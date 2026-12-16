@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8trfdyctpu2u"]
 
-[ext_resource type="Script" uid="uid://cdvoa8jhxfvni" path="res://enemy_health_bar.gd" id="1_qap5u"]
+[ext_resource type="Script" uid="uid://cdvoa8jhxfvni" path="res://ui/combat/enemy_health_bar.gd" id="1_qap5u"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kuvji"]
 shading_mode = 0

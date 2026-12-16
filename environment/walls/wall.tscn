@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ds8aa7veb1jhb"]
 
-[ext_resource type="Script" uid="uid://bihgwlxrmvv7x" path="res://wall.gd" id="1_xxgf6"]
-[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="2_y4f30"]
+[ext_resource type="Script" uid="uid://bihgwlxrmvv7x" path="res://environment/walls/wall.gd" id="1_xxgf6"]
+[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="2_y4f30"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_iuee5"]
 size = Vector3(5, 3, 0.4)

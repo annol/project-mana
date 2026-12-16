@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cxgc0jn1yye1j"]
 
-[ext_resource type="Script" uid="uid://snbcoqgrxhqt" path="res://damage_number.gd" id="1_jany0"]
+[ext_resource type="Script" uid="uid://snbcoqgrxhqt" path="res://ui/combat/damage_number.gd" id="1_jany0"]
 
 [node name="DamageNumber" type="Label3D" unique_id=2010063754]
 billboard = 1

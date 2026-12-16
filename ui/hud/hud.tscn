@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://rjdehewyolh4"]
 
-[ext_resource type="Script" uid="uid://bu3cyou3mwd01" path="res://hud.gd" id="1_37p78"]
-[ext_resource type="Script" uid="uid://duiamyxureptj" path="res://debug_performance.gd" id="2_64ctp"]
+[ext_resource type="Script" uid="uid://bu3cyou3mwd01" path="res://ui/hud/hud.gd" id="1_37p78"]
+[ext_resource type="Script" uid="uid://duiamyxureptj" path="res://systems/debug/debug_performance.gd" id="2_64ctp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ioo17"]
 bg_color = Color(0.20392157, 0.10980392, 0.13725491, 1)

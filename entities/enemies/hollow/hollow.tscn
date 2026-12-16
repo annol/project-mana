@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://3ux23dwdq014"]
 
-[ext_resource type="Script" uid="uid://buf0x47fxbxxt" path="res://hollow.gd" id="1_dxyoh"]
-[ext_resource type="PackedScene" uid="uid://c8trfdyctpu2u" path="res://enemy_health_bar.tscn" id="2_hoa7u"]
-[ext_resource type="PackedScene" uid="uid://cxgc0jn1yye1j" path="res://damage_number.tscn" id="2_mfol6"]
-[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://visibility_object.gd" id="3_nfwgi"]
-[ext_resource type="Script" uid="uid://bcxehf6o7vphn" path="res://debug_perception.gd" id="5_mp5bl"]
+[ext_resource type="Script" uid="uid://buf0x47fxbxxt" path="res://entities/enemies/hollow/hollow.gd" id="1_dxyoh"]
+[ext_resource type="PackedScene" uid="uid://c8trfdyctpu2u" path="res://ui/combat/enemy_health_bar.tscn" id="2_hoa7u"]
+[ext_resource type="PackedScene" uid="uid://cxgc0jn1yye1j" path="res://ui/combat/damage_number.tscn" id="2_mfol6"]
+[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="3_nfwgi"]
+[ext_resource type="Script" uid="uid://bcxehf6o7vphn" path="res://systems/debug/debug_perception.gd" id="5_mp5bl"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)

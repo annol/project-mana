@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://detyaka7cj1xa"]
 
-[ext_resource type="Script" uid="uid://5wj21lt6yxi0" path="res://arcane_bolt.gd" id="1_8ud6g"]
-[ext_resource type="PackedScene" uid="uid://b3jr4s88mr4m5" path="res://arcane_impact.tscn" id="2_m53hu"]
+[ext_resource type="Script" uid="uid://5wj21lt6yxi0" path="res://combat/spells/arcane_bolt/arcane_bolt.gd" id="1_8ud6g"]
+[ext_resource type="PackedScene" uid="uid://b3jr4s88mr4m5" path="res://combat/effects/arcane_impact.tscn" id="2_m53hu"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0, 1, 1, 1)

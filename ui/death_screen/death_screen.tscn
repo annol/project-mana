@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bbymvnd2htles"]
 
-[ext_resource type="Script" uid="uid://qce4nsmxa7e3" path="res://death_screen.gd" id="1_if853"]
+[ext_resource type="Script" uid="uid://qce4nsmxa7e3" path="res://ui/death_screen/death_screen.gd" id="1_if853"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_w3mhk"]
 font_size = 48
