@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b3jr4s88mr4m5"]
 
-[ext_resource type="Script" uid="uid://uexto1h7fbmg" path="res://arcane_impact.gd" id="1_mrq2q"]
+[ext_resource type="Script" uid="uid://uexto1h7fbmg" path="res://combat/effects/arcane_impact.gd" id="1_mrq2q"]
 
 [sub_resource type="Gradient" id="Gradient_mrq2q"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
