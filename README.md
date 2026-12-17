@@ -110,6 +110,7 @@ Develop atmospheric exploration and tactical enemy perception.
 - [x] Exploration and stealth testing
 
 ## v0.4.0 — Arcane Arts
+### Magic and world interaction
 **Status: Proposed**
 
 Expand the spellcasting system into a flexible and tactical magic framework.
@@ -128,6 +129,7 @@ Expand the spellcasting system into a flexible and tactical magic framework.
 - [ ] Combat and mana balancing
 
 ## v0.5.0 — The Bestiary
+### Dungeon and level design
 **Status: Proposed**
 
 Introduce enemy variety and more sophisticated combat encounters.
@@ -146,6 +148,7 @@ Introduce enemy variety and more sophisticated combat encounters.
 - [ ] Encounter balancing
 
 ## v0.6.0 — Relics and Ruin
+### Characters and animation
 **Status: Proposed**
 
 Introduce character progression, equipment and rewards.
@@ -165,6 +168,7 @@ Introduce character progression, equipment and rewards.
 - [ ] Progression balancing
 
 ## v0.7.0 — A World Unfolds
+### Audio and atmosphere
 **Status: Proposed**
 
 Expand Mana beyond its prototype dungeon into a connected fantasy world.
@@ -185,6 +189,7 @@ Expand Mana beyond its prototype dungeon into a connected fantasy world.
 - [ ] Save and load systems
 
 ## v0.8.0 — From Grey to Glory
+### Inventory and character progression
 **Status: Proposed**
 
 Establish the game's visual and audio identity.
@@ -206,6 +211,7 @@ Establish the game's visual and audio identity.
 - [ ] Performance optimisation
 
 ## v0.9.0 — The First Chapter
+### First complete adventure
 **Status: Proposed**
 
 Deliver a cohesive vertical slice representing the intended final game experience.
