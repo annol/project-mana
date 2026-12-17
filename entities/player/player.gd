@@ -39,6 +39,8 @@ signal died
 @export var max_mana: float = 100.0
 ## Mana restored per second while alive.
 @export var mana_regeneration: float = 5.0
+## Delay before natural regeneration resumes after mana consumption.
+@export var mana_regeneration_delay: float = 0.0
 
 @export_group("Spell Costs")
 
@@ -56,11 +58,24 @@ signal died
 	"HealthComponent"
 ) as HealthComponent
 
+## Reusable mana component.
+@onready var mana_component: ManaComponent = get_node_or_null(
+	"ManaComponent"
+) as ManaComponent
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
 
-var mana: float
+## Compatibility accessor used by the HUD.
+## Mana reserves are owned by the mana component.
+var mana: float:
+	get:
+		if is_instance_valid(mana_component):
+			return mana_component.current_mana
+
+		return max_mana
+
 var spell_timer: float = 0.0
 
 ## Compatibility accessor used by the HUD.
@@ -87,7 +102,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
-	mana = minf(mana + mana_regeneration * delta, max_mana)
+	mana_component.update_regeneration(delta)
 	spell_timer = maxf(spell_timer - delta, 0.0)
 
 	# Apply gravity while airborne.
@@ -138,7 +153,7 @@ func cast_spell() -> void:
 	if projectile_scene == null:
 		return
 
-	if mana < spell_mana_cost:
+	if not mana_component.can_spend(spell_mana_cost):
 		return
 
 	if spell_timer > 0.0:
@@ -166,6 +181,10 @@ func cast_spell() -> void:
 
 	direction = direction.normalized()
 
+	# Consume mana only after validating the casting direction.
+	if not mana_component.spend_mana(spell_mana_cost):
+		return
+
 	var projectile = projectile_scene.instantiate()
 
 	projectile.direction = direction
@@ -176,7 +195,6 @@ func cast_spell() -> void:
 
 	look_at(global_position + direction, Vector3.UP)
 
-	mana -= spell_mana_cost
 	spell_timer = spell_cooldown
 
 
@@ -186,8 +204,10 @@ func cast_spell() -> void:
 
 ## Initialises the health component and mana to their
 ## configured maximums.
+## Initialises the player's health and mana components
+## using their configured Inspector values.
 func _ready() -> void:
-	# Keep existing scenes playable if the component is missing.
+	# Initialise health management.
 	if health_component == null:
 		health_component = HealthComponent.new()
 		health_component.name = "HealthComponent"
@@ -198,7 +218,17 @@ func _ready() -> void:
 	health_component.health_changed.connect(_on_health_changed)
 	health_component.died.connect(_on_health_component_died)
 
-	mana = max_mana
+	# Initialise mana management.
+	if mana_component == null:
+		mana_component = ManaComponent.new()
+		mana_component.name = "ManaComponent"
+		add_child(mana_component)
+
+	mana_component.initialise(
+		max_mana,
+		mana_regeneration,
+		mana_regeneration_delay
+	)
 
 # ============================================================
 # HEALTH AND DEATH

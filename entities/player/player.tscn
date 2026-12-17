@@ -27,3 +27,5 @@ shape = SubResource("CapsuleShape3D_w3mhk")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=311803101]
 script = ExtResource("3_sglur")
+
+[node name="ManaComponent" type="Node" parent="." unique_id=634047754]
