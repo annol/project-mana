@@ -1,6 +1,6 @@
 # Project Mana — Spell Catalogue
 
-Living design document | 17 December 2026
+Living design document | 17 December 2026 | [Development roadmap](../../README.md)
 
 This catalogue records spell concepts and agreed magic-system requirements. Only the original Arcane Bolt is implemented as of v0.3.0; the rest are planned. Names, numbers, unlock methods and balance values are provisional unless explicitly recorded as decisions.
 
@@ -8,7 +8,7 @@ This catalogue records spell concepts and agreed magic-system requirements. Only
 
 - Mana is magical vitality, not simply spell ammunition. All spells scale in strength with the caster's current mana reserve.
 - Low reserves gradually weaken magic; severe depletion causes physical fatigue and slower movement. Avoid a death spiral through excessive penalties.
-- Innate abilities remain available even when exhausted. They consume available mana; at zero, a weakened fallback may cast without payment. The exact zero-mana implementation is a proposed design.
+- Innate abilities remain available even when exhausted. They consume available mana; at zero, a weakened fallback may cast without payment. The exact zero-mana implementation is a proposed design; an innate reserve is an alternative.
 - More demanding spells have configurable minimum mana requirements. Calculate strength from the caster's pre-cast reserve; tune the scaling properties individually.
 - Mana is restored by crystals, potions and small passive regeneration. Support mana drain, regeneration suppression and sustained spell costs.
 - Learned spells are stored in a spellbook. Players can customise their active spell set at any time. Support hotkey selection plus mouse casting and direct hotkey casting. Cooldowns belong to spells, not slots.
@@ -17,6 +17,7 @@ This catalogue records spell concepts and agreed magic-system requirements. Only
 - Offensive spells can damage any character, including friendly and neutral NPCs. Self-damage is permitted only for spells explicitly configured to harm their caster. Character protection (essential, invulnerable, damage-type immunity) is configurable.
 - Record attack attribution for possible future factions, witnesses, reputation and justice systems.
 - v0.4.0 focuses on magic; physical combat is deferred.
+- Environmental interaction supports both mouse interaction and a dedicated interaction key.
 
 ## Spell catalogue
 
@@ -55,7 +56,7 @@ This catalogue records spell concepts and agreed magic-system requirements. Only
 
 | Version | Scope |
 | --- | --- |
-| v0.4.0 — The Arcane Arts (working title) | Modular spell definitions, spellbook, custom spell sets, XP/mastery foundations, vitality scaling, damage attribution and friendly fire, status effects, crystals, potions, item/consumable quick-use foundations, and the six initial spell concepts. |
+| v0.4.0 — Arcane Arts | Modular spell definitions, spellbook, custom spell sets, XP/mastery foundations, vitality scaling, damage attribution and friendly fire, status effects, crystals, potions, item/consumable quick-use foundations, and the six initial spell concepts. |
 | v0.5.0 | Arcane Anchor, Recall Gem, safe destinations, teleportation and level transitions. |
 | v0.8.0 | Full progression and inventory, save/load of learned spells, mastery, anchors, linked gems, and justice/reputation integration. |
 | v0.9.0 | Integrate and balance spells, mana economy and recall in the complete adventure. |
@@ -63,6 +64,20 @@ This catalogue records spell concepts and agreed magic-system requirements. Only
 Status effects to support: burning, poison, chilled, frozen, stunned, shielded, regeneration, haste, mana drain and regeneration suppression. Not every effect needs its own spell in v0.4.0.
 
 Environmental magic ideas: ignite flammable objects, activate mechanisms remotely, solve exploration puzzles.
+
+## Proposed initial mana balance (not locked)
+
+| Parameter | Prototype v0.3.0 | Proposed v0.4.0 starting point |
+| --- | --- | --- |
+| Maximum mana | 100 | 100 |
+| Passive recharge | 5 mana/s | 0.5 mana/s |
+| Delay after casting | None | 3 seconds |
+| Crystal recharge | Not implemented | 20 mana/s while nearby |
+| Mana potion | Not implemented | Up to 40 mana |
+| Minimum magical strength at exhaustion | Not implemented | 35% for eligible innate effects |
+| Movement penalty | Not implemented | Begins below 30% reserve; capped at 25% |
+
+Calculate strength from reserves immediately before a successful cast. These values are examples to test, not fixed requirements. Advanced spell minimums and costs are distinct configurable properties; low reserve does not automatically prevent every cast. Reserve-based scaling should affect appropriate spell properties without compounding penalties excessively.
 
 ## Open balancing decisions
 
