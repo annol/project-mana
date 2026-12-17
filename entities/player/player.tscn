@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dp07mprox7dn8" path="res://entities/player/player.gd" id="1_4flbx"]
 [ext_resource type="PackedScene" uid="uid://detyaka7cj1xa" path="res://combat/spells/arcane_bolt/arcane_bolt.tscn" id="2_onrkg"]
+[ext_resource type="Script" uid="uid://odciwjvapcdc" path="res://components/health/health_component.gd" id="3_sglur"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
 radius = 0.4
@@ -23,3 +24,6 @@ mesh = SubResource("CapsuleMesh_w3mhk")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1443354447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_w3mhk")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=311803101]
+script = ExtResource("3_sglur")

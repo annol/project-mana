@@ -47,6 +47,14 @@ signal died
 ## Minimum time in seconds between successful casts.
 @export var spell_cooldown: float = 0.35
 
+# ============================================================
+# NODE REFERENCES
+# ============================================================
+
+## Reusable health component; an existing scene child takes priority.
+@onready var health_component: HealthComponent = get_node_or_null(
+	"HealthComponent"
+) as HealthComponent
 
 # ============================================================
 # RUNTIME STATE
@@ -55,7 +63,16 @@ signal died
 var mana: float
 var spell_timer: float = 0.0
 
-var health: int
+## Compatibility accessor used by the HUD.
+## Health state is owned by the health component.
+var health: int:
+	get:
+		if is_instance_valid(health_component):
+			return health_component.current_health
+
+		return max_health
+
+## Whether the player's death behaviour has been handled.
 var is_dead: bool = false
 
 
@@ -167,29 +184,51 @@ func cast_spell() -> void:
 # INITIALISATION
 # ============================================================
 
-## Initialises health and mana to their configured maximums.
+## Initialises the health component and mana to their
+## configured maximums.
 func _ready() -> void:
-	health = max_health
-	mana = max_mana
+	# Keep existing scenes playable if the component is missing.
+	if health_component == null:
+		health_component = HealthComponent.new()
+		health_component.name = "HealthComponent"
+		add_child(health_component)
 
+	health_component.initialise(max_health)
+
+	health_component.health_changed.connect(_on_health_changed)
+	health_component.died.connect(_on_health_component_died)
+
+	mana = max_mana
 
 # ============================================================
 # HEALTH AND DEATH
 # ============================================================
 
-## Applies incoming damage and triggers death when health reaches zero.
+## Delegates incoming damage to the reusable health component.
 func take_damage(amount: int) -> void:
 	if is_dead:
 		return
 
-	health = maxi(health - amount, 0)
-	print("Player health: ", health)
+	health_component.apply_damage(amount)
 
-	if health <= 0:
-		die()
 
-## Stops player movement and emits the death signal once.
+## Logs the current health after a component health change.
+func _on_health_changed(current: int, _maximum: int) -> void:
+	print("Player health: ", current)
+
+
+## Explicitly kills the player through the health component.
 func die() -> void:
+	if is_dead:
+		return
+
+	health_component.apply_damage(
+		health_component.current_health
+	)
+
+
+## Stops movement and emits the player-specific death signal once.
+func _on_health_component_died() -> void:
 	if is_dead:
 		return
 

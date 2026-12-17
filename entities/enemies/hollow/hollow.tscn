@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cxgc0jn1yye1j" path="res://ui/combat/damage_number.tscn" id="2_mfol6"]
 [ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="3_nfwgi"]
 [ext_resource type="Script" uid="uid://bcxehf6o7vphn" path="res://systems/debug/debug_perception.gd" id="5_mp5bl"]
+[ext_resource type="Script" uid="uid://odciwjvapcdc" path="res://components/health/health_component.gd" id="6_le1qf"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
@@ -71,3 +72,6 @@ neighbor_distance = 5.0
 max_neighbors = 8
 max_speed = 3.0
 avoidance_priority = 0.5
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1371888891]
+script = ExtResource("6_le1qf")

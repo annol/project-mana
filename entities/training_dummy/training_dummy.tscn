@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bxdylulc2cy3d" path="res://entities/training_dummy/training_dummy.gd" id="1_c2g3c"]
 [ext_resource type="PackedScene" uid="uid://c8trfdyctpu2u" path="res://ui/combat/enemy_health_bar.tscn" id="2_w4js7"]
+[ext_resource type="Script" uid="uid://odciwjvapcdc" path="res://components/health/health_component.gd" id="3_1gy74"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0.78431374, 0.3529412, 0.27058825, 1)
@@ -28,3 +29,6 @@ shape = SubResource("CapsuleShape3D_w3mhk")
 
 [node name="EnemyHealthBar" parent="." unique_id=887678537 instance=ExtResource("2_w4js7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+
+[node name="HealthComponent" type="Node" parent="." unique_id=391217631]
+script = ExtResource("3_1gy74")

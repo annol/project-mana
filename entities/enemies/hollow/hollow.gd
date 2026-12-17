@@ -159,7 +159,10 @@ var patrol_scan_angle: float = 45.0
 @onready var facing_indicator: MeshInstance3D = $Visuals/FacingIndicator
 @onready var debug_state_label: Label3D = $Visuals/DebugStateLabel
 @onready var debug_perception = $Visuals/DebugPerception
-
+## Reusable health component.
+@onready var health_component: HealthComponent = get_node_or_null(
+	"HealthComponent"
+) as HealthComponent
 
 # ============================================================
 # RUNTIME STATE
@@ -169,7 +172,14 @@ var patrol_scan_angle: float = 45.0
 var last_debug_state: String = ""
 
 # General state.
-var health: int
+## Compatibility accessor used by the enemy health bar.
+var health: int:
+	get:
+		if is_instance_valid(health_component):
+			return health_component.current_health
+
+		return max_health
+
 var current_state: State = State.IDLE
 
 # Player awareness and memory.
@@ -211,7 +221,14 @@ var active_scan_duration: float = 0.0
 ## Initialises health, visibility references, navigation avoidance,
 ## patrol waypoints and independent visual materials.
 func _ready() -> void:
-	health = max_health
+		# Initialise reusable health management.
+	if health_component == null:
+		health_component = HealthComponent.new()
+		health_component.name = "HealthComponent"
+		add_child(health_component)
+
+	health_component.initialise(max_health)
+	health_component.died.connect(_on_health_component_died)
 
 	# Configure player-facing visibility independently of enemy AI.
 	visuals.observer = player
@@ -533,20 +550,22 @@ func chase_player() -> void:
 # COMBAT
 # ============================================================
 
-## Applies incoming damage, displays the actual damage received
-## and removes the Hollow when its health reaches zero.
+## Applies incoming damage through the health component
+## and displays the actual damage received.
 func take_damage(amount: int) -> void:
-	# Prevent displayed damage from exceeding remaining health.
-	var actual_damage = mini(amount, health)
+	var actual_damage: int = health_component.apply_damage(amount)
 
-	health = maxi(health - amount, 0)
+	if actual_damage <= 0:
+		return
 
 	show_damage_number(actual_damage)
 
 	print("Hollow health: ", health)
 
-	if health <= 0:
-		queue_free()
+
+## Removes the Hollow when its health is depleted.
+func _on_health_component_died() -> void:
+	queue_free()
 
 ## Receives an attack containing damage and its original source
 ## position, allowing the Hollow to react to unseen attackers.
