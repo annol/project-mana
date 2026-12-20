@@ -44,10 +44,18 @@ signal died
 
 @export_group("Spell Costs")
 
-## Mana consumed per successful spell cast.
+## Mana normally consumed per successful spell cast.
 @export var spell_mana_cost: float = 10.0
+
 ## Minimum time in seconds between successful casts.
 @export var spell_cooldown: float = 0.35
+
+## Whether the spell can be cast without its full mana cost.
+@export var spell_is_innate: bool = true
+
+## Minimum mana reserves required to cast this spell.
+@export_range(0.0, 1000.0, 0.1, "or_greater")
+var spell_minimum_mana: float = 0.0
 
 # ============================================================
 # NODE REFERENCES
@@ -160,6 +168,18 @@ func _physics_process(delta: float) -> void:
 # SPELL CASTING
 # ============================================================
 
+## Determines whether the player has sufficient mana
+## to cast the configured spell.
+## Innate spells do not require their full mana cost.
+func can_cast_spell() -> bool:
+	if mana_component.current_mana < spell_minimum_mana:
+		return false
+
+	if spell_is_innate:
+		return true
+
+	return mana_component.can_spend(spell_mana_cost)
+
 ## Validates resources and aim, spawns the projectile and consumes mana.
 func cast_spell() -> void:
 	if is_dead:
@@ -168,7 +188,7 @@ func cast_spell() -> void:
 	if projectile_scene == null:
 		return
 
-	if not mana_component.can_spend(spell_mana_cost):
+	if not can_cast_spell():
 		return
 
 	if spell_timer > 0.0:
@@ -204,8 +224,13 @@ func cast_spell() -> void:
 	)
 
 	# Consume mana only after validating the casting direction.
-	if not mana_component.spend_mana(spell_mana_cost):
-		return
+	if spell_is_innate:
+		# Innate spells consume whatever mana is available.
+		mana_component.drain_mana(spell_mana_cost)
+	else:
+		# Restricted spells require their full mana cost.
+		if not mana_component.spend_mana(spell_mana_cost):
+			return
 
 	var projectile = projectile_scene.instantiate()
 
