@@ -60,7 +60,9 @@ toggle_debug={
 
 [layer_names]
 
+3d_physics/layer_1="Physical collision"
 3d_physics/layer_2="VisionBlocker"
+3d_physics/layer_3="ManaBlocker"
 
 [physics]
 

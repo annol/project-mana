@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://b7mvpxnoy21h"]
+
+[ext_resource type="Script" uid="uid://byjhs60g4e06x" path="res://environment/mana_crystals/mana_crystal.gd" id="1_doog1"]
+[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="2_mtnrd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_doog1"]
+albedo_color = Color(0.22352941, 0.53333336, 0.9098039, 1)
+metallic = 0.3
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pslpj"]
+top_radius = 0.05
+bottom_radius = 0.4
+height = 1.5
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_w3mhk"]
+height = 2.5
+radius = 3.0
+
+[node name="ManaCrystal" type="Node3D" unique_id=823697908]
+script = ExtResource("1_doog1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1860118972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_doog1")
+mesh = SubResource("CylinderMesh_pslpj")
+script = ExtResource("2_mtnrd")
+visibility_type = 1
+visibility_update_interval = 0.1
+
+[node name="RechargeArea" type="Area3D" parent="." unique_id=1533011647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RechargeArea" unique_id=1316320070]
+shape = SubResource("CylinderShape3D_w3mhk")

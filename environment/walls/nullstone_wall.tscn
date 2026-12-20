@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://daiytn0ba1utr"]
+
+[ext_resource type="PackedScene" uid="uid://ds8aa7veb1jhb" path="res://environment/walls/wall.tscn" id="1_p37rj"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_p37rj"]
+size = Vector3(5, 3, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n5swk"]
+albedo_color = Color(0.27058825, 0.21960784, 0.30980393, 1)
+metallic = 0.2
+roughness = 0.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t3lpc"]
+size = Vector3(5, 3, 0.4)
+
+[node name="NullstoneWall" unique_id=1286627764 instance=ExtResource("1_p37rj")]
+collision_layer = 7
+collision_mask = 7
+
+[node name="MeshInstance3D" parent="." index="0" unique_id=812948857]
+mesh = SubResource("BoxMesh_p37rj")
+surface_material_override/0 = SubResource("StandardMaterial3D_n5swk")
+
+[node name="CollisionShape3D" parent="." index="1" unique_id=705589813]
+shape = SubResource("BoxShape3D_t3lpc")

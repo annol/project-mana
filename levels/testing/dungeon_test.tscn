@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://duyhw1kw3ykse"]
 
 [ext_resource type="PackedScene" uid="uid://ds8aa7veb1jhb" path="res://environment/walls/wall.tscn" id="1_id7me"]
+[ext_resource type="PackedScene" uid="uid://daiytn0ba1utr" path="res://environment/walls/nullstone_wall.tscn" id="2_6c1et"]
 [ext_resource type="PackedScene" uid="uid://bsopc375rqrrp" path="res://entities/player/player.tscn" id="3_aek4q"]
 [ext_resource type="Script" uid="uid://bo6q2dgbp63ts" path="res://systems/camera/game_camera.gd" id="4_ywkby"]
 [ext_resource type="PackedScene" uid="uid://3ux23dwdq014" path="res://entities/enemies/hollow/hollow.tscn" id="5_p363v"]
@@ -10,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dwujoirpu1is0" path="res://systems/visibility/visibility_manager.gd" id="9_id7me"]
 [ext_resource type="Shader" uid="uid://bqhjjlcs2yb7m" path="res://systems/visibility/exploration_fog.gdshader" id="9_nu745"]
 [ext_resource type="PackedScene" uid="uid://bbymvnd2htles" path="res://ui/death_screen/death_screen.tscn" id="9_t30v0"]
+[ext_resource type="PackedScene" uid="uid://b7mvpxnoy21h" path="res://environment/mana_crystals/mana_crystal.tscn" id="11_45rt1"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_gbfbk"]
 vertices = PackedVector3Array(-8.75, 0.45, -23.25, -7.25, 0.45, -23.75, -7.25, 0.45, -24.5, -19.5, 0.45, -24.5, -2.25, 0.45, -8.75, -2.25, 0.45, -11.25, -8.75, 0.45, -11.5, -9.25, 0.45, -8.75, -18.75, 0.45, -6.25, -18.25, 0.45, -6.75, -9.75, 0.45, -8.25, -9.75, 0.45, -6.75, -19.5, 0.45, 5.5, -18.75, 0.45, 5.5, 8.75, 0.45, -11.5, 2.25, 0.45, -11.25, 2.25, 0.45, -8.75, 9.5, 0.45, -8.75, 8.75, 0.45, -23.5, 19.5, 0.45, -24.5, 9.75, 0.45, -6.75, 18.5, 0.45, -6.75, 18.75, 0.45, 5.5, 19.5, 0.45, 5.5, -0.75, 0.45, -9.75, 0.75, 0.45, -9.75, 0.75, 0.45, -12.25, -1, 0.45, -12.75, 1.25, 0.45, -12.75, 7.25, 0.45, -22.25, -7.25, 0.45, -22.25, -7.25, 0.45, -12.75, 7.25, 0.45, -12.75, 8.25, 0.45, 0.75, 9, 0.45, 0.5, 9, 0.45, -1.25, 8.25, 0.45, -1.5, 1.25, 0.45, 7.25, 3.75, 0.45, 5.25, 3.75, 0.45, 3, 3.75, 0.45, -5, 4.25, 0.45, -5.25, 4.25, 0.45, -7.25, 1, 0.45, -7.25, 8.25, 0.45, -2.75, 6.25, 0.45, -2.75, -0.75, 0.45, 9.75, 0.75, 0.45, 9.75, 0.75, 0.45, 7.75, -1, 0.45, 7.25, -1, 0.45, -7.25, 3.75, 0.45, -2.75, -3.5, 0.45, 3, -3.75, 0.45, 5.25, -4.75, 0.45, -7.25, -4.75, 0.45, -5.25, -3.5, 0.45, -5, 6.25, 0.45, 2.75, 8.25, 0.45, 2.75, -4, 0.45, -2.5, -5.5, 0.45, 2.75, -3.5, 0.45, -3, 3.75, 0.45, 7.25, -5.75, 0.45, -2.5, -3.75, 0.45, 7.25, -9, 0.45, -1.25, -9, 0.45, 0.5, -8.25, 0.45, 0.75, -8.25, 0.45, -1.5, -6.25, 0.45, -5, -8.25, 0.45, -7.25, -6.25, 0.45, -2.75, -6.25, 0.45, 3, -6.25, 0.45, 5.25, -8.25, 0.45, 7.25, 6.5, 0.45, -5, 8.25, 0.45, -7.25, -9.75, 0.45, -1.5, -9.75, 0.45, 0.75, -17.25, 0.45, -5.25, -17.25, 0.45, 5.25, -9.75, 0.45, -5.25, -9.75, 0.45, 5.25, 9.75, 0.45, 0.75, 9.75, 0.45, -1.5, 17.25, 0.45, 5.25, 17.25, 0.45, -5.25, 9.75, 0.45, -5.25, 9.75, 0.45, 5.25, -5.25, 3.45, -4.25, -5.25, 3.45, -3.75, -4.75, 3.45, -3.75, -4.75, 3.45, -4.25, 4.75, 3.45, -4.25, 4.75, 3.45, -3.75, 5.25, 3.45, -3.75, 5.25, 3.45, -4.25, 6.5, 0.45, 5, 8.25, 0.45, 7.25, 6, 0.45, 5.5, -5.25, 3.45, 3.75, -5.25, 3.45, 4.25, -4.75, 3.45, 4.25, -4.75, 3.45, 3.75, 4.75, 3.45, 3.75, 4.75, 3.45, 4.25, 5.25, 3.45, 4.25, 5.25, 3.45, 3.75, -18.5, 0.45, 6.75, -19.5, 0.45, 24.5, -5.25, 0.45, 15.25, -2.25, 0.45, 15.25, -2.25, 0.45, 8.75, -9.5, 0.45, 8.75, -5.75, 0.45, 15.75, -5.75, 0.45, 24.5, -9.75, 0.45, 6.75, 18.5, 0.45, 6.75, 19.5, 0.45, 24.5, 2.25, 0.45, 8.75, 2.25, 0.45, 15.25, 5.75, 0.45, 15.5, 9.5, 0.45, 8.75, 5.75, 0.45, 24.5, 9.75, 0.45, 6.75, -0.75, 0.45, 16.5, 0.75, 0.45, 16.5, -4.25, 0.45, 16.75, -4.25, 0.45, 23.25, 4.25, 0.45, 23.25, 4.25, 0.45, 16.75)
@@ -24,12 +26,6 @@ size = Vector3(40, 0.1, 50)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sku82"]
 size = Vector3(40, 0.1, 50)
-
-[sub_resource type="BoxMesh" id="BoxMesh_m7e7w"]
-size = Vector3(1.5, 3, 1.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_45rt1"]
-size = Vector3(1.5, 3, 1.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6c1et"]
 size = Vector3(1.5, 3, 1.5)
@@ -47,6 +43,12 @@ size = Vector3(1.5, 3, 1.5)
 size = Vector3(1.5, 3, 1.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_48oit"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3b2ch"]
+size = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o80cm"]
 size = Vector3(1.5, 3, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_y6m5f"]
@@ -187,6 +189,9 @@ length = 9.0
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 18, 0, 0)
 length = 12.0
 
+[node name="NullstoneWall" parent="NavigationRegion/DungeonWalls" unique_id=1640757171 instance=ExtResource("2_6c1et")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.447402, 0, -17.338753)
+
 [node name="Pillars" type="Node3D" parent="NavigationRegion" unique_id=1091802705]
 
 [node name="PillarNW" parent="NavigationRegion/Pillars" unique_id=1612448665 instance=ExtResource("1_id7me")]
@@ -196,11 +201,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_m7e7w")
+mesh = SubResource("BoxMesh_6c1et")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarNW" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_45rt1")
+shape = SubResource("BoxShape3D_41mcy")
 
 [node name="PillarNE" parent="NavigationRegion/Pillars" unique_id=1109550345 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -4)
@@ -209,11 +214,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_6c1et")
+mesh = SubResource("BoxMesh_wro36")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarNE" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_41mcy")
+shape = SubResource("BoxShape3D_2o2ec")
 
 [node name="PillarSW" parent="NavigationRegion/Pillars" unique_id=1108597210 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4)
@@ -222,11 +227,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_wro36")
+mesh = SubResource("BoxMesh_q64j7")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarSW" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_2o2ec")
+shape = SubResource("BoxShape3D_48oit")
 
 [node name="PillarSE" parent="NavigationRegion/Pillars" unique_id=2072111331 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
@@ -235,11 +240,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_q64j7")
+mesh = SubResource("BoxMesh_3b2ch")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarSE" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_48oit")
+shape = SubResource("BoxShape3D_o80cm")
 
 [node name="Player" parent="." unique_id=1512077759 instance=ExtResource("3_aek4q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20)
@@ -344,6 +349,9 @@ player = NodePath("../../Player")
 
 [node name="HUD" parent="UI" unique_id=1482495715 node_paths=PackedStringArray("player") instance=ExtResource("8_tue8v")]
 player = NodePath("../../Player")
+
+[node name="ManaCrystal" parent="." unique_id=823697908 instance=ExtResource("11_45rt1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.213751, 0, -18.08387)
 
 [editable path="NavigationRegion/Pillars/PillarNW"]
 [editable path="NavigationRegion/Pillars/PillarNE"]
