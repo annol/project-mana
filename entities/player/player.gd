@@ -63,6 +63,10 @@ signal died
 	"ManaComponent"
 ) as ManaComponent
 
+## Calculates spell effectiveness and physical exhaustion
+## based on the player's current mana reserves.
+@onready var magical_vitality_component: MagicalVitalityComponent = $MagicalVitalityComponent
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -131,8 +135,19 @@ func _physics_process(delta: float) -> void:
 			if offset.length() > stop_distance:
 				var movement = offset.normalized()
 
-				velocity.x = movement.x * move_speed
-				velocity.z = movement.z * move_speed
+				# Calculate movement speed based on magical vitality.
+				var movement_multiplier: float = (
+					magical_vitality_component.get_movement_multiplier(
+						mana_component.get_mana_ratio()
+					)
+				)
+
+				var effective_move_speed: float = (
+					move_speed * movement_multiplier
+				)
+
+				velocity.x = movement.x * effective_move_speed
+				velocity.z = movement.z * effective_move_speed
 
 				# Turn the character towards movement.
 				look_at(global_position + movement, Vector3.UP)
@@ -181,6 +196,13 @@ func cast_spell() -> void:
 
 	direction = direction.normalized()
 
+	# Capture magical vitality before consuming mana.
+	var spell_strength: float = (
+		magical_vitality_component.get_spell_strength(
+			mana_component.get_mana_ratio()
+		)
+	)
+
 	# Consume mana only after validating the casting direction.
 	if not mana_component.spend_mana(spell_mana_cost):
 		return
@@ -189,6 +211,12 @@ func cast_spell() -> void:
 
 	projectile.direction = direction
 	projectile.caster = self
+	
+	# Scale projectile damage according to magical vitality.
+	projectile.damage = maxi(
+		0,
+		roundi(float(projectile.damage) * spell_strength)
+	)
 
 	get_tree().current_scene.add_child(projectile)
 	projectile.global_position = spawn_position
