@@ -105,7 +105,7 @@ func drain_mana(amount: float) -> float:
 		0.0
 	)
 
-	_regeneration_timer = _regeneration_delay
+	restart_regeneration_delay()
 
 	var depleted: bool = is_depleted
 
@@ -182,6 +182,11 @@ func update_regeneration(delta: float) -> void:
 func set_regeneration_multiplier(multiplier: float) -> void:
 	_regeneration_multiplier = maxf(multiplier, 0.0)
 
+## Restarts the configured passive regeneration delay.
+## Can be called independently of mana consumption,
+## including when casting an innate spell at zero mana.
+func restart_regeneration_delay() -> void:
+	_regeneration_timer = _regeneration_delay
 
 # ============================================================
 # MANA QUERIES

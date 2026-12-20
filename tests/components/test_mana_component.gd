@@ -160,6 +160,39 @@ func _initialize() -> void:
 		"Immediate passive regeneration"
 	)
 
+	# Explicit regeneration delay interruption.
+	component.initialise(100.0, 0.5, 3.0)
+	component.drain_mana(100.0)
+	component.update_regeneration(2.0)
+
+	_check(
+		component.current_mana == 0.0,
+		"Exhausted mana respects regeneration delay"
+	)
+
+	component.restart_regeneration_delay()
+	component.update_regeneration(2.0)
+
+	_check(
+		component.current_mana == 0.0,
+		"Regeneration delay can restart at zero mana"
+	)
+
+	component.update_regeneration(2.0)
+
+	_check(
+		is_equal_approx(component.current_mana, 0.5),
+		"Natural regeneration resumes after interruption"
+	)
+
+	component.restart_regeneration_delay()
+	component.restore_mana(10.0)
+
+	_check(
+		is_equal_approx(component.current_mana, 10.5),
+		"External restoration bypasses regeneration delay"
+	)
+
 	# Independent entity state.
 	_check(
 		other.current_mana == 100.0,

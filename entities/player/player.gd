@@ -38,9 +38,9 @@ signal died
 ## Maximum player mana.
 @export var max_mana: float = 100.0
 ## Mana restored per second while alive.
-@export var mana_regeneration: float = 5.0
+@export var mana_regeneration: float = 0.5
 ## Delay before natural regeneration resumes after mana consumption.
-@export var mana_regeneration_delay: float = 0.0
+@export var mana_regeneration_delay: float = 3.0
 
 @export_group("Spell Costs")
 
@@ -250,6 +250,9 @@ func cast_spell() -> void:
 
 	spell_timer = spell_cooldown
 
+	# Successful spell casting interrupts natural mana recovery,
+	# even when an innate spell consumes no mana.
+	mana_component.restart_regeneration_delay()
 
 # ============================================================
 # INITIALISATION
