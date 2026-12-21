@@ -53,6 +53,79 @@ func _initialize() -> void:
 	component.apply_damage(1)
 	_check(deaths.size() == 2, "Death after explicit reset")
 
+	# Structured damage information.
+	component.initialise(100)
+
+	var info = DamageInfo.new(
+		25,
+		DamageInfo.DamageType.ARCANE
+	)
+
+	_check(
+		info.amount == 25
+		and info.damage_type == DamageInfo.DamageType.ARCANE,
+		"Structured damage initialisation"
+	)
+
+	info.source = other
+	info.instigator = other
+	info.ability_id = &"arcane_bolt"
+	info.attack_origin = Vector3(5.0, 0.0, 3.0)
+	info.has_attack_origin = true
+
+	_check(
+		info.source == other
+		and info.instigator == other
+		and info.ability_id == &"arcane_bolt"
+		and info.has_attack_origin
+		and info.attack_origin == Vector3(5.0, 0.0, 3.0),
+		"Structured damage attribution"
+	)
+
+	_check(
+		component.apply_damage_info(info) == 25
+		and component.current_health == 75
+		and events.back() == Vector2i(75, 100),
+		"Apply structured damage"
+	)
+
+	_check(
+		component.apply_damage_info(null) == 0
+		and component.current_health == 75,
+		"Reject missing damage information"
+	)
+
+	_check(
+		component.apply_damage_info(DamageInfo.new(-10)) == 0
+		and component.apply_damage_info(DamageInfo.new(0)) == 0
+		and component.current_health == 75,
+		"Reject invalid structured damage"
+	)
+
+	info.amount = 200
+
+	_check(
+		component.apply_damage_info(info) == 75
+		and component.is_dead,
+		"Structured lethal damage and overkill"
+	)
+
+	var death_count: int = deaths.size()
+
+	_check(
+		component.apply_damage_info(info) == 0
+		and deaths.size() == death_count,
+		"No repeated structured death"
+	)
+
+	component.initialise(100)
+
+	_check(
+		component.apply_damage(10) == 10
+		and component.current_health == 90,
+		"Legacy damage compatibility"
+	)
+
 	component.free()
 	other.free()
 

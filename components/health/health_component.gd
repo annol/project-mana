@@ -74,6 +74,15 @@ func apply_damage(amount: int) -> int:
 
 	return actual_damage
 
+## Applies damage described by a structured damage event.
+## Returns the actual damage dealt, excluding overkill.
+##
+## Damage mitigation will be introduced separately.
+func apply_damage_info(info: DamageInfo) -> int:
+	if not is_instance_valid(info):
+		return 0
+
+	return apply_damage(info.amount)
 
 ## Restores health to a living entity, without exceeding maximum health.
 ## Returns the actual health restored. Healing does not revive the dead.
