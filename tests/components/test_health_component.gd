@@ -126,6 +126,92 @@ func _initialize() -> void:
 		"Legacy damage compatibility"
 	)
 
+	# Damage resistance profiles.
+	component.initialise(100)
+
+	var profile = DamageProfile.new()
+	component.damage_profile = profile
+
+	var elemental_damage = DamageInfo.new(
+		20,
+		DamageInfo.DamageType.ARCANE
+	)
+
+	_check(
+		component.apply_damage_info(elemental_damage) == 20
+		and component.current_health == 80,
+		"Neutral resistance profile"
+	)
+
+	profile.arcane_resistance = 50.0
+
+	_check(
+		component.apply_damage_info(elemental_damage) == 10
+		and component.current_health == 70,
+		"Arcane damage resistance"
+	)
+
+	profile.frost_resistance = -50.0
+	elemental_damage.damage_type = DamageInfo.DamageType.FROST
+
+	_check(
+		component.apply_damage_info(elemental_damage) == 30
+		and component.current_health == 40,
+		"Frost damage vulnerability"
+	)
+
+	profile.fire_resistance = 100.0
+	elemental_damage.damage_type = DamageInfo.DamageType.FIRE
+
+	previous_count = events.size()
+
+	_check(
+		component.apply_damage_info(elemental_damage) == 0
+		and component.current_health == 40
+		and events.size() == previous_count,
+		"Fire damage immunity"
+	)
+
+	profile.arcane_resistance = 99.0
+	elemental_damage.damage_type = DamageInfo.DamageType.ARCANE
+	elemental_damage.amount = 1
+
+	_check(
+		component.apply_damage_info(elemental_damage) == 1
+		and component.current_health == 39,
+		"Minimum non-immune damage"
+	)
+
+	_check(
+		elemental_damage.amount == 1,
+		"Original damage event remains unchanged"
+	)
+
+	elemental_damage.damage_type = DamageInfo.DamageType.FROST
+	elemental_damage.amount = 100
+
+	_check(
+		component.apply_damage_info(elemental_damage) == 39
+		and component.is_dead,
+		"Mitigated lethal damage clamps to health"
+	)
+
+	component.initialise(100)
+	profile.untyped_resistance = 100.0
+
+	_check(
+		component.apply_damage_info(DamageInfo.new(10)) == 0
+		and component.apply_damage(10) == 10
+		and component.current_health == 90,
+		"Direct health damage bypasses mitigation"
+	)
+
+	_check(
+		component.heal(10) == 10
+		and component.current_health == 100,
+		"Healing unaffected by resistance"
+	)
+
 	component.free()
 	other.free()
 

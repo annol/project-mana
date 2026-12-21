@@ -15,6 +15,15 @@ signal health_changed(current: int, maximum: int)
 ## Emitted once when damage reduces health to zero.
 signal died
 
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+@export_group("Damage Mitigation")
+
+## Optional resistance profile used when processing
+## structured incoming damage.
+@export var damage_profile: DamageProfile
 
 # ============================================================
 # RUNTIME STATE
@@ -74,15 +83,21 @@ func apply_damage(amount: int) -> int:
 
 	return actual_damage
 
-## Applies damage described by a structured damage event.
-## Returns the actual damage dealt, excluding overkill.
-##
-## Damage mitigation will be introduced separately.
+## Applies structured damage after calculating resistance
+## and vulnerability modifiers.
+## Returns the actual health lost, excluding overkill.
 func apply_damage_info(info: DamageInfo) -> int:
 	if not is_instance_valid(info):
 		return 0
 
-	return apply_damage(info.amount)
+	var resolved_damage: int = info.amount
+
+	if is_instance_valid(damage_profile):
+		resolved_damage = damage_profile.calculate_damage(
+			info
+		)
+
+	return apply_damage(resolved_damage)
 
 ## Restores health to a living entity, without exceeding maximum health.
 ## Returns the actual health restored. Healing does not revive the dead.
