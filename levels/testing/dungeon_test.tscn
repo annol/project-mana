@@ -190,7 +190,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 18, 
 length = 12.0
 
 [node name="NullstoneWall" parent="NavigationRegion/DungeonWalls" unique_id=1640757171 instance=ExtResource("2_6c1et")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.447402, 0, -17.338753)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.1366439, 0, -17.338753)
 
 [node name="Pillars" type="Node3D" parent="NavigationRegion" unique_id=1091802705]
 
@@ -350,8 +350,10 @@ player = NodePath("../../Player")
 [node name="HUD" parent="UI" unique_id=1482495715 node_paths=PackedStringArray("player") instance=ExtResource("8_tue8v")]
 player = NodePath("../../Player")
 
-[node name="ManaCrystal" parent="." unique_id=823697908 instance=ExtResource("11_45rt1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.213751, 0, -18.08387)
+[node name="ManaCrystalWallTest" parent="." unique_id=823697908 instance=ExtResource("11_45rt1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8692865, 0, -18.08387)
+
+[node name="ManaCrystalBattleTest" parent="." unique_id=2084092198 instance=ExtResource("11_45rt1")]
 
 [editable path="NavigationRegion/Pillars/PillarNW"]
 [editable path="NavigationRegion/Pillars/PillarNE"]

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://byjhs60g4e06x" path="res://environment/mana_crystals/mana_crystal.gd" id="1_doog1"]
 [ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="2_mtnrd"]
+[ext_resource type="Script" uid="uid://dmtcwpnmjh56y" path="res://environment/mana_crystals/mana_transfer_effect.gd" id="3_00fii"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_doog1"]
 albedo_color = Color(0.22352941, 0.53333336, 0.9098039, 1)
@@ -14,6 +15,26 @@ bottom_radius = 0.4
 height = 1.5
 radial_segments = 6
 rings = 0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mtnrd"]
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 0.14999999
+initial_velocity_max = 0.35
+gravity = Vector3(0, 0.1, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1y6xe"]
+shading_mode = 0
+albedo_color = Color(0.4627451, 0.7294118, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_00fii"]
+material = SubResource("StandardMaterial3D_1y6xe")
+radius = 0.035
+height = 0.07
+radial_segments = 8
+rings = 4
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_w3mhk"]
 height = 2.5
@@ -30,6 +51,14 @@ script = ExtResource("2_mtnrd")
 visibility_type = 1
 visibility_update_interval = 0.1
 
+[node name="AmbientParticles" type="GPUParticles3D" parent="MeshInstance3D" unique_id=257362861]
+emitting = false
+amount = 20
+lifetime = 2.0
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_mtnrd")
+draw_pass_1 = SubResource("SphereMesh_00fii")
+
 [node name="RechargeArea" type="Area3D" parent="." unique_id=1533011647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 collision_layer = 0
@@ -37,3 +66,6 @@ monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RechargeArea" unique_id=1316320070]
 shape = SubResource("CylinderShape3D_w3mhk")
+
+[node name="TransferParticles" type="MultiMeshInstance3D" parent="." unique_id=795568728]
+script = ExtResource("3_00fii")

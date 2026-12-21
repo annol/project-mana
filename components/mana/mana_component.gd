@@ -18,6 +18,9 @@ signal mana_changed(current: float, maximum: float)
 ## Emitted when mana becomes fully depleted.
 signal mana_depleted
 
+## Emitted when magical energy is successfully absorbed
+## from an external source.
+signal mana_absorbed(amount: float)
 
 # ============================================================
 # RUNTIME STATE
@@ -144,6 +147,16 @@ func restore_mana(amount: float) -> float:
 
 	return actual_restoration
 
+## Absorbs magical energy from an external source.
+## Notifies visual systems only when mana is restored.
+## Returns the actual amount absorbed.
+func absorb_mana(amount: float) -> float:
+	var absorbed: float = restore_mana(amount)
+
+	if absorbed > 0.0:
+		mana_absorbed.emit(absorbed)
+
+	return absorbed
 
 # ============================================================
 # PASSIVE REGENERATION

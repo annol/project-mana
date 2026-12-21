@@ -51,6 +51,30 @@ var maximum_recharge_rate: float = 20.0
 	$RechargeArea/CollisionShape3D
 )
 
+## Exploration visibility controller for the crystal.
+@onready var crystal_visibility: VisibilityObject = (
+	$MeshInstance3D
+)
+
+## Ambient magical energy particles.
+@onready var ambient_particles: GPUParticles3D = (
+	$MeshInstance3D/AmbientParticles
+)
+
+## Animated magical energy transfer effect.
+@onready var transfer_particles: ManaTransferEffect = (
+	$TransferParticles
+)
+
+# ============================================================
+# RUNTIME STATE
+# ============================================================
+
+## Visible recipients of successful mana restoration.
+var transfer_targets: Array[Vector3] = []
+
+## Normalised recharge strengths for each visible recipient.
+var transfer_strengths: Array[float] = []
 
 # ============================================================
 # INITIALISATION
@@ -73,14 +97,26 @@ func _ready() -> void:
 # MANA RESTORATION
 # ============================================================
 
-## Restores mana to eligible characters within the recharge
-## area, accounting for distance and magical obstruction.
+## Updates crystal visuals, mana restoration and
+## visible magical energy transfer.
 func _physics_process(delta: float) -> void:
+	update_ambient_visuals()
+
+	transfer_targets.clear()
+	transfer_strengths.clear()
+
 	for body in recharge_area.get_overlapping_bodies():
 		if not body is CharacterBody3D:
 			continue
 
 		restore_character_mana(body, delta)
+
+	transfer_particles.update_streams(
+		global_position + Vector3.UP * source_height,
+		transfer_targets,
+		transfer_strengths,
+		delta
+	)
 
 
 ## Validates a character and restores mana according to
@@ -121,9 +157,12 @@ func restore_character_mana(
 	if is_mana_transfer_blocked(body):
 		return
 
-	mana_component.restore_mana(
+	var restored: float = mana_component.absorb_mana(
 		recharge_rate * delta
 	)
+
+	if restored > 0.0:
+		register_visible_transfer(body, recharge_rate)
 
 
 ## Calculates the recharge rate using linear distance falloff.
@@ -188,3 +227,72 @@ func is_mana_transfer_blocked(
 	)
 
 	return not result.is_empty()
+
+# ============================================================
+# VISUAL EFFECTS
+# ============================================================
+
+## Displays ambient magical energy only while the crystal
+## is within the player's current line of sight.
+func update_ambient_visuals() -> void:
+	var should_emit: bool = (
+		crystal_visibility.currently_visible
+	)
+
+	ambient_particles.emitting = should_emit
+	ambient_particles.visible = should_emit
+
+## Registers a successful transfer for rendering only
+## when the crystal, recipient and direct transfer path
+## are visually unobstructed.
+func register_visible_transfer(
+	body: CharacterBody3D,
+	recharge_rate: float
+) -> void:
+	if not crystal_visibility.currently_visible:
+		return
+
+	var manager = crystal_visibility.visibility_manager
+
+	if not is_instance_valid(manager):
+		return
+
+	var source: Vector3 = (
+		global_position + Vector3.UP * source_height
+	)
+
+	var target: Vector3 = (
+		body.global_position + Vector3.UP * target_height
+	)
+
+	if not manager.is_position_visible(target, body):
+		return
+
+	# Visual obstruction is independent of magical obstruction.
+	if not source.is_equal_approx(target):
+		var query = PhysicsRayQueryParameters3D.create(
+			source,
+			target
+		)
+
+		query.collision_mask = manager.vision_mask
+		query.exclude = [body.get_rid()]
+
+		var result = (
+			get_world_3d().direct_space_state.intersect_ray(
+				query
+			)
+		)
+
+		if not result.is_empty():
+			return
+
+	transfer_targets.append(target)
+
+	transfer_strengths.append(
+		clampf(
+			recharge_rate / maximum_recharge_rate,
+			0.0,
+			1.0
+		)
+	)
