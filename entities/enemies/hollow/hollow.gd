@@ -550,36 +550,56 @@ func chase_player() -> void:
 # COMBAT
 # ============================================================
 
-## Applies incoming damage through the health component
-## and displays the actual damage received.
-func take_damage(amount: int) -> void:
-	var actual_damage: int = health_component.apply_damage(amount)
+## Applies structured incoming damage and displays
+## the actual damage dealt.
+## Surviving enemies may investigate the attack origin.
+func receive_damage(info: DamageInfo) -> int:
+	var actual_damage: int = (
+		health_component.apply_damage_info(info)
+	)
+
+	if is_instance_valid(info):
+		print(
+			"Damage type: ", info.damage_type,
+			" | Ability: ", info.ability_id
+		)
 
 	if actual_damage <= 0:
-		return
+		return 0
 
 	show_damage_number(actual_damage)
 
 	print("Hollow health: ", health)
+
+	# Dead enemies cannot investigate incoming attacks.
+	if health > 0 and damage_awareness_enabled:
+		if info.has_attack_origin:
+			investigate_attack_origin(info.attack_origin)
+
+	return actual_damage
+
+
+## Compatibility interface for legacy damage callers.
+func take_damage(amount: int) -> void:
+	receive_damage(DamageInfo.new(amount))
 
 
 ## Removes the Hollow when its health is depleted.
 func _on_health_component_died() -> void:
 	queue_free()
 
-## Receives an attack containing damage and its original source
-## position, allowing the Hollow to react to unseen attackers.
-func receive_attack(amount: int, attack_origin: Vector3) -> void:
-	take_damage(amount)
+## Compatibility interface for legacy attacks containing
+## an original attack position.
+func receive_attack(
+	amount: int,
+	attack_origin: Vector3
+) -> void:
+	var info = DamageInfo.new(amount)
 
-	# Dead enemies cannot investigate incoming attacks.
-	if health <= 0:
-		return
+	info.attack_origin = attack_origin
+	info.has_attack_origin = true
 
-	if amount <= 0 or not damage_awareness_enabled:
-		return
-
-	investigate_attack_origin(attack_origin)
+	receive_damage(info)
 
 ## Begins an attack windup and turns the Hollow towards the player.
 ## Damage is not applied until the windup phase has completed.
@@ -610,7 +630,18 @@ func attack_windup() -> void:
 		# Do not apply the perception cone to committed attacks.
 		# The player must still be within range and unobstructed.
 		if distance <= attack_range and has_clear_line_of_sight():
-			player.take_damage(attack_damage)
+			var info = DamageInfo.new(
+				attack_damage,
+				DamageInfo.DamageType.PHYSICAL
+			)
+
+			info.source = self
+			info.instigator = self
+			info.ability_id = &"hollow_melee"
+			info.attack_origin = global_position
+			info.has_attack_origin = true
+
+			player.receive_damage(info)
 
 	current_state = State.ATTACK_RECOVERY
 	attack_phase_timer = attack_recovery_duration

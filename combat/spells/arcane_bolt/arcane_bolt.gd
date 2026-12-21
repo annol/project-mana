@@ -97,19 +97,39 @@ func _physics_process(delta: float) -> void:
 # COMBAT
 # ============================================================
 
-## Applies damage to the impacted entity.
-##
-## Intelligent entities receive the original attack position.
-## Other damageable objects use the standard damage interface.
+## Creates a structured arcane damage event containing
+## the projectile, its caster and original casting position.
 func apply_impact_damage(collider: Object) -> void:
 	if not is_instance_valid(collider):
 		return
 
-	if collider.has_method("receive_attack"):
-		collider.receive_attack(damage, attack_origin)
+	var info = DamageInfo.new(
+		damage,
+		DamageInfo.DamageType.ARCANE
+	)
+
+	info.source = self
+
+	if is_instance_valid(caster):
+		info.instigator = caster
+
+	info.ability_id = &"arcane_bolt"
+	info.attack_origin = attack_origin
+	info.has_attack_origin = true
+
+	# Prefer the structured damage interface.
+	if collider.has_method("receive_damage"):
+		collider.receive_damage(info)
+
+	# Retain compatibility with legacy damageable entities.
+	elif collider.has_method("receive_attack"):
+		collider.receive_attack(
+			info.amount,
+			info.attack_origin
+		)
 
 	elif collider.has_method("take_damage"):
-		collider.take_damage(damage)
+		collider.take_damage(info.amount)
 
 
 # ============================================================

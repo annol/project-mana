@@ -290,12 +290,24 @@ func _ready() -> void:
 # HEALTH AND DEATH
 # ============================================================
 
-## Delegates incoming damage to the reusable health component.
-func take_damage(amount: int) -> void:
+## Receives and applies structured incoming damage.
+## Returns the actual amount of health lost.
+func receive_damage(info: DamageInfo) -> int:
 	if is_dead:
-		return
+		return 0
 
-	health_component.apply_damage(amount)
+	if is_instance_valid(info):
+		print(
+			"Damage type: ", info.damage_type,
+			" | Ability: ", info.ability_id
+		)
+
+	return health_component.apply_damage_info(info)
+
+
+## Compatibility interface for legacy damage callers.
+func take_damage(amount: int) -> void:
+	receive_damage(DamageInfo.new(amount))
 
 
 ## Logs the current health after a component health change.

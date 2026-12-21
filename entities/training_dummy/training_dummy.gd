@@ -56,14 +56,23 @@ func _ready() -> void:
 # HEALTH AND DEATH
 # ============================================================
 
-## Applies damage to the training dummy.
-func take_damage(amount: int) -> void:
-	var actual_damage: int = health_component.apply_damage(amount)
+## Receives structured damage and reports remaining health.
+func receive_damage(info: DamageInfo) -> int:
+	var actual_damage: int = (
+		health_component.apply_damage_info(info)
+	)
 
 	if actual_damage <= 0:
-		return
+		return 0
 
 	print("Training dummy health: ", health)
+
+	return actual_damage
+
+
+## Compatibility interface for legacy damage callers.
+func take_damage(amount: int) -> void:
+	receive_damage(DamageInfo.new(amount))
 
 
 ## Explicitly destroys the training dummy through its component.
