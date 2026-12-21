@@ -222,10 +222,13 @@ var active_scan_duration: float = 0.0
 ## patrol waypoints and independent visual materials.
 func _ready() -> void:
 		# Initialise reusable health management.
-	if health_component == null:
-		health_component = HealthComponent.new()
-		health_component.name = "HealthComponent"
-		add_child(health_component)
+	# Validate required health management.
+	if not ComponentValidator.validate(
+		self,
+		{"HealthComponent": health_component}
+	):
+		set_physics_process(false)
+		return
 
 	health_component.initialise(max_health)
 	health_component.died.connect(_on_health_component_died)
@@ -554,6 +557,9 @@ func chase_player() -> void:
 ## the actual damage dealt.
 ## Surviving enemies may investigate the attack origin.
 func receive_damage(info: DamageInfo) -> int:
+	if not is_instance_valid(health_component):
+		return 0
+
 	var actual_damage: int = (
 		health_component.apply_damage_info(info)
 	)

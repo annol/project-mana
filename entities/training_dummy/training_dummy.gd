@@ -41,15 +41,19 @@ var health: int:
 # INITIALISATION
 # ============================================================
 
-## Initialises the health component and connects its death signal.
+## Validates and initialises the required health component.
 func _ready() -> void:
-	if health_component == null:
-		health_component = HealthComponent.new()
-		health_component.name = "HealthComponent"
-		add_child(health_component)
+	if not ComponentValidator.validate(
+		self,
+		{"HealthComponent": health_component}
+	):
+		return
 
 	health_component.initialise(max_health)
-	health_component.died.connect(_on_health_component_died)
+
+	health_component.died.connect(
+		_on_health_component_died
+	)
 
 
 # ============================================================
@@ -58,6 +62,9 @@ func _ready() -> void:
 
 ## Receives structured damage and reports remaining health.
 func receive_damage(info: DamageInfo) -> int:
+	if not is_instance_valid(health_component):
+		return 0
+
 	var actual_damage: int = (
 		health_component.apply_damage_info(info)
 	)
@@ -77,6 +84,9 @@ func take_damage(amount: int) -> void:
 
 ## Explicitly destroys the training dummy through its component.
 func die() -> void:
+	if not is_instance_valid(health_component):
+		return
+
 	health_component.apply_damage(
 		health_component.current_health
 	)

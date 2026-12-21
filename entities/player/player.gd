@@ -71,10 +71,11 @@ var spell_minimum_mana: float = 0.0
 	"ManaComponent"
 ) as ManaComponent
 
-## Calculates spell effectiveness and physical exhaustion
-## based on the player's current mana reserves.
-@onready var magical_vitality_component: MagicalVitalityComponent = $MagicalVitalityComponent
-
+## Calculates spell effectiveness and magical exhaustion.
+@onready var magical_vitality_component: MagicalVitalityComponent = (
+	get_node_or_null("MagicalVitalityComponent")
+	as MagicalVitalityComponent
+)
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -102,6 +103,8 @@ var health: int:
 ## Whether the player's death behaviour has been handled.
 var is_dead: bool = false
 
+## Whether all required character components are valid.
+var components_ready: bool = false
 
 # ============================================================
 # PHYSICS AND MOVEMENT
@@ -172,6 +175,9 @@ func _physics_process(delta: float) -> void:
 ## to cast the configured spell.
 ## Innate spells do not require their full mana cost.
 func can_cast_spell() -> bool:
+	if not components_ready or is_dead:
+		return false
+
 	if mana_component.current_mana < spell_minimum_mana:
 		return false
 
@@ -262,24 +268,33 @@ func cast_spell() -> void:
 ## configured maximums.
 ## Initialises the player's health and mana components
 ## using their configured Inspector values.
+## Validates and initialises the player's required components.
 func _ready() -> void:
-	# Initialise health management.
-	if health_component == null:
-		health_component = HealthComponent.new()
-		health_component.name = "HealthComponent"
-		add_child(health_component)
+	components_ready = ComponentValidator.validate(
+		self,
+		{
+			"HealthComponent": health_component,
+			"ManaComponent": mana_component,
+			"MagicalVitalityComponent": magical_vitality_component
+		}
+	)
 
+	if not components_ready:
+		set_physics_process(false)
+		return
+
+	# Initialise health management.
 	health_component.initialise(max_health)
 
-	health_component.health_changed.connect(_on_health_changed)
-	health_component.died.connect(_on_health_component_died)
+	health_component.health_changed.connect(
+		_on_health_changed
+	)
+
+	health_component.died.connect(
+		_on_health_component_died
+	)
 
 	# Initialise mana management.
-	if mana_component == null:
-		mana_component = ManaComponent.new()
-		mana_component.name = "ManaComponent"
-		add_child(mana_component)
-
 	mana_component.initialise(
 		max_mana,
 		mana_regeneration,
@@ -293,7 +308,7 @@ func _ready() -> void:
 ## Receives and applies structured incoming damage.
 ## Returns the actual amount of health lost.
 func receive_damage(info: DamageInfo) -> int:
-	if is_dead:
+	if not components_ready or is_dead:
 		return 0
 
 	if is_instance_valid(info):
@@ -317,7 +332,7 @@ func _on_health_changed(current: int, _maximum: int) -> void:
 
 ## Explicitly kills the player through the health component.
 func die() -> void:
-	if is_dead:
+	if not components_ready or is_dead:
 		return
 
 	health_component.apply_damage(
