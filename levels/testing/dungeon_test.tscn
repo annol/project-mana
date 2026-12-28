@@ -261,6 +261,7 @@ patrol_route = NodePath("../../PatrolRoutes/HollowPatrol")
 [node name="Hollow2" parent="Enemies" unique_id=693291941 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, -3)
 player = NodePath("../../Player")
+retaliate_when_attacked = false
 patrol_route = NodePath("../../PatrolRoutes/Hollow2Patrol")
 
 [node name="Hollow3" parent="Enemies" unique_id=1043740157 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
@@ -276,7 +277,6 @@ script = ExtResource("14_wro36")
 victim = NodePath("../Hollow")
 damage = 10
 damage_type = 1
-enabled = true
 
 [node name="PatrolRoutes" type="Node3D" parent="." unique_id=1396931162]
 
@@ -371,3 +371,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8692865, 0, -18.08387)
 [editable path="NavigationRegion/Pillars/PillarNE"]
 [editable path="NavigationRegion/Pillars/PillarSW"]
 [editable path="NavigationRegion/Pillars/PillarSE"]
+[editable path="Enemies/Hollow2"]

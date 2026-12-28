@@ -81,6 +81,11 @@ var field_of_view: float = 120.0
 ## Prevents the Hollow from attacking continuously.
 @export var attack_recovery_duration: float = 0.8
 
+@export_group("Faction Behaviour")
+
+## Allows this character to become personally hostile
+## towards the player after receiving damage from them.
+@export var retaliate_when_attacked: bool = true
 
 @export_group("Search Behaviour")
 
@@ -185,6 +190,10 @@ var current_state: State = State.IDLE
 # Player awareness and memory.
 var last_known_position: Vector3
 var memory_timer: float = 0.0
+
+## Whether the player has personally provoked this character.
+## Does not modify shared faction relationships.
+var provoked_by_player: bool = false
 
 # Navigation and pathfinding.
 var path_update_timer: float = 0.0
@@ -347,6 +356,19 @@ func update_state() -> void:
 		is_patrol_scanning = false
 		return
 
+	# Non-hostile characters must not pursue or attack the player.
+	if not is_hostile_to_player():
+		if current_state in [
+			State.CHASE,
+			State.ATTACK_WINDUP,
+			State.ATTACK_RECOVERY,
+			State.SEARCH
+		]:
+			attack_phase_timer = 0.0
+			resume_patrol()
+
+		return
+
 	# Allow committed attacks and recovery phases to complete
 	# without being interrupted by normal state evaluation.
 	if current_state == State.ATTACK_WINDUP \
@@ -404,6 +426,26 @@ func update_state() -> void:
 	else:
 		current_state = State.IDLE
 
+# ============================================================
+# FACTION BEHAVIOUR
+# ============================================================
+
+## Determines whether this character considers the player
+## hostile through faction membership or personal provocation.
+func is_hostile_to_player() -> bool:
+	if not is_instance_valid(player):
+		return false
+
+	if player.is_dead:
+		return false
+
+	if provoked_by_player:
+		return true
+
+	return FactionComponent.relationship_between(
+		self,
+		player
+	) == FactionDefinition.Relationship.HOSTILE
 
 # ============================================================
 # PERCEPTION
@@ -555,7 +597,9 @@ func chase_player() -> void:
 
 ## Applies structured incoming damage and displays
 ## the actual damage dealt.
-## Surviving enemies may investigate the attack origin.
+##
+## Surviving characters may become personally hostile
+## towards the player and investigate the attack origin.
 func receive_damage(info: DamageInfo) -> int:
 	if not is_instance_valid(health_component):
 		return 0
@@ -564,12 +608,6 @@ func receive_damage(info: DamageInfo) -> int:
 		health_component.apply_damage_info(info)
 	)
 
-	if is_instance_valid(info):
-		print(
-			"Damage type: ", info.damage_type,
-			" | Ability: ", info.ability_id
-		)
-
 	if actual_damage <= 0:
 		return 0
 
@@ -577,13 +615,25 @@ func receive_damage(info: DamageInfo) -> int:
 
 	print("Hollow health: ", health)
 
-	# Dead enemies cannot investigate incoming attacks.
-	if health > 0 and damage_awareness_enabled:
-		if info.has_attack_origin:
+	# Only surviving characters can react to an attack.
+	if health <= 0:
+		return actual_damage
+
+	# Only attributed player damage can provoke hostility
+	# towards the player.
+	if is_instance_valid(info.instigator) \
+	and is_instance_valid(player) \
+	and info.instigator == player:
+
+		if retaliate_when_attacked:
+			provoked_by_player = true
+
+		if is_hostile_to_player() \
+		and damage_awareness_enabled \
+		and info.has_attack_origin:
 			investigate_attack_origin(info.attack_origin)
 
 	return actual_damage
-
 
 ## Compatibility interface for legacy damage callers.
 func take_damage(amount: int) -> void:
