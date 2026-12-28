@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://daiytn0ba1utr" path="res://environment/walls/nullstone_wall.tscn" id="2_6c1et"]
 [ext_resource type="PackedScene" uid="uid://bsopc375rqrrp" path="res://entities/player/player.tscn" id="3_aek4q"]
 [ext_resource type="Script" uid="uid://bo6q2dgbp63ts" path="res://systems/camera/game_camera.gd" id="4_ywkby"]
+[ext_resource type="Resource" uid="uid://bjqdantjdpaxc" path="res://systems/factions/definitions/player.tres" id="5_2o2ec"]
 [ext_resource type="PackedScene" uid="uid://bt76shvpkjc8h" path="res://entities/training_dummy/training_dummy.tscn" id="5_41mcy"]
 [ext_resource type="PackedScene" uid="uid://3ux23dwdq014" path="res://entities/enemies/hollow/hollow.tscn" id="5_p363v"]
 [ext_resource type="Script" uid="uid://cbpd4kastfycw" path="res://systems/visibility/fog_of_war.gd" id="6_qwpnd"]
@@ -253,16 +254,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20)
 
 [node name="Enemies" type="Node3D" parent="." unique_id=890179434]
 
-[node name="Hollow" parent="Enemies" unique_id=745113003 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
+[node name="Hollow" parent="Enemies" unique_id=745113003 node_paths=PackedStringArray("player", "initial_combat_target", "patrol_route") instance=ExtResource("5_p363v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.1, 3)
 player = NodePath("../../Player")
+initial_combat_target = NodePath("../Hollow2")
 patrol_route = NodePath("../../PatrolRoutes/HollowPatrol")
 
-[node name="Hollow2" parent="Enemies" unique_id=693291941 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, -3)
+[node name="Hollow2" parent="Enemies" unique_id=693291941 node_paths=PackedStringArray("player", "initial_combat_target", "patrol_route") instance=ExtResource("5_p363v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, 3)
 player = NodePath("../../Player")
+initial_combat_target = NodePath("../Hollow")
 retaliate_when_attacked = false
 patrol_route = NodePath("../../PatrolRoutes/Hollow2Patrol")
+
+[node name="FactionComponent" parent="Enemies/Hollow2" index="4" unique_id=992939576]
+faction = ExtResource("5_2o2ec")
 
 [node name="Hollow3" parent="Enemies" unique_id=1043740157 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.1, -3)
@@ -300,13 +306,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.1, -3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, 3)
 
 [node name="Point2" type="Marker3D" parent="PatrolRoutes/Hollow2Patrol" unique_id=1004570051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.1, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, -3)
 
 [node name="Point3" type="Marker3D" parent="PatrolRoutes/Hollow2Patrol" unique_id=405265583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.1, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.1, -3)
 
 [node name="Point4" type="Marker3D" parent="PatrolRoutes/Hollow2Patrol" unique_id=68529607]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.1, 3)
 
 [node name="Hollow3Patrol" type="Node3D" parent="PatrolRoutes" unique_id=17309563]
 
@@ -371,4 +377,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8692865, 0, -18.08387)
 [editable path="NavigationRegion/Pillars/PillarNE"]
 [editable path="NavigationRegion/Pillars/PillarSW"]
 [editable path="NavigationRegion/Pillars/PillarSE"]
+[editable path="Enemies/Hollow"]
 [editable path="Enemies/Hollow2"]

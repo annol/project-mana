@@ -30,18 +30,20 @@ enum State {
 ## Reference to the player character.
 @export var player: CharacterBody3D
 
+## Optional initial combat target.
+## Defaults to the player when no override is assigned.
+@export var initial_combat_target: CharacterBody3D
+
 ## Maximum health of the Hollow.
 @export var max_health: int = 100
 
 ## Scene used to display floating damage numbers.
 @export var damage_number_scene: PackedScene
 
-
 @export_group("Movement")
 
 ## Movement speed while pursuing the player, in metres per second.
 @export var move_speed: float = 3.0
-
 
 @export_group("Perception")
 
@@ -222,6 +224,8 @@ var normal_colour: Color
 
 var active_scan_duration: float = 0.0
 
+## Character currently selected for combat.
+var combat_target: CharacterBody3D
 
 # ============================================================
 # INITIALISATION
@@ -245,6 +249,12 @@ func _ready() -> void:
 	# Configure player-facing visibility independently of enemy AI.
 	visuals.observer = player
 	visuals.target_body = self
+
+	# Preserve existing player-targeting behaviour by default.
+	if is_instance_valid(initial_combat_target):
+		combat_target = initial_combat_target
+	else:
+		combat_target = player
 
 	# Receive collision-aware velocity from the navigation agent.
 	navigation_agent.velocity_computed.connect(
@@ -305,28 +315,27 @@ func _physics_process(delta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 
-	if is_instance_valid(player):
-		update_state()
+	update_state()
 
-		# Execute the behaviour associated with the active state.
-		match current_state:
-			State.IDLE:
-				pass
+	# Execute the behaviour associated with the active state.
+	match current_state:
+		State.IDLE:
+			pass
 
-			State.CHASE:
-				chase_player()
+		State.CHASE:
+			chase_target()
 
-			State.ATTACK_WINDUP:
-				attack_windup()
+		State.ATTACK_WINDUP:
+			attack_windup()
 
-			State.ATTACK_RECOVERY:
-				attack_recovery()
+		State.ATTACK_RECOVERY:
+			attack_recovery()
 
-			State.SEARCH:
-				search_area(delta)
+		State.SEARCH:
+			search_area(delta)
 
-			State.PATROL:
-				patrol()
+		State.PATROL:
+			patrol()
 
 	update_attack_visuals()
 	update_debug_state()
@@ -343,21 +352,22 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 
 
-## Evaluates player awareness and determines which AI state
-## the Hollow should enter or remain in.
+## Evaluates awareness of the selected combat target and
+## determines which AI state should be active.
 func update_state() -> void:
-	# Stop hostile behaviour when the player dies.
-	if player.is_dead:
-		current_state = State.IDLE
-		memory_timer = 0.0
-		search_timer = 0.0
-		attack_phase_timer = 0.0
-		is_search_scanning = false
-		is_patrol_scanning = false
-		return
+	# Preserve existing behaviour when the player dies.
+	if is_instance_valid(player) and combat_target == player:
+		if player.is_dead:
+			current_state = State.IDLE
+			memory_timer = 0.0
+			search_timer = 0.0
+			attack_phase_timer = 0.0
+			is_search_scanning = false
+			is_patrol_scanning = false
+			return
 
-	# Non-hostile characters must not pursue or attack the player.
-	if not is_hostile_to_player():
+	# Disengage from invalid, dead or non-hostile targets.
+	if not is_hostile_to_combat_target():
 		if current_state in [
 			State.CHASE,
 			State.ATTACK_WINDUP,
@@ -369,20 +379,19 @@ func update_state() -> void:
 
 		return
 
-	# Allow committed attacks and recovery phases to complete
-	# without being interrupted by normal state evaluation.
+	# Allow committed attacks and recovery phases to complete.
 	if current_state == State.ATTACK_WINDUP \
 	or current_state == State.ATTACK_RECOVERY:
 		return
 
 	var distance = global_position.distance_to(
-		player.global_position
+		combat_target.global_position
 	)
 
-	# Update awareness when the player is within detection range
-	# and passes directional and physical visibility checks.
-	if distance <= detection_range and can_see_player():
-		last_known_position = player.global_position
+	# Update awareness when the target is detected.
+	if distance <= detection_range \
+	and can_see_target(combat_target):
+		last_known_position = combat_target.global_position
 		memory_timer = memory_duration
 		search_timer = 0.0
 		is_search_scanning = false
@@ -406,21 +415,21 @@ func update_state() -> void:
 			resume_patrol()
 		return
 
-	# When sight is lost, continue towards the player's last
-	# known position until memory expires or the position is reached.
+	# Pursue the target's last known position.
 	if current_state == State.CHASE:
-		var distance_to_last_position = global_position.distance_to(
-			last_known_position
+		var distance_to_last_position = (
+			global_position.distance_to(last_known_position)
 		)
 
-		if memory_timer <= 0.0 or distance_to_last_position <= 0.5:
+		if memory_timer <= 0.0 \
+		or distance_to_last_position <= 0.5:
 			start_search()
 		else:
 			current_state = State.CHASE
 
 		return
 
-	# Remain on patrol when no hostile activity is required.
+	# Return to normal non-combat behaviour.
 	if not patrol_points.is_empty():
 		current_state = State.PATROL
 	else:
@@ -447,67 +456,122 @@ func is_hostile_to_player() -> bool:
 		player
 	) == FactionDefinition.Relationship.HOSTILE
 
+## Determines whether the selected combat target exists,
+## supports combat and is still alive.
+func has_living_combat_target() -> bool:
+	if not is_instance_valid(combat_target):
+		return false
+
+	if combat_target == self:
+		return false
+
+	if combat_target.is_queued_for_deletion():
+		return false
+
+	if not combat_target.has_method("receive_damage"):
+		return false
+
+	var target_health = combat_target.get_node_or_null(
+		"HealthComponent"
+	) as HealthComponent
+
+	if not is_instance_valid(target_health):
+		return false
+
+	return target_health.current_health > 0
+
+
+## Determines hostility towards the selected combat target.
+## Personal hostility towards the player takes precedence
+## over the default faction relationship.
+func is_hostile_to_combat_target() -> bool:
+	if not has_living_combat_target():
+		return false
+
+	if combat_target == player and provoked_by_player:
+		return true
+
+	return FactionComponent.relationship_between(
+		self,
+		combat_target
+	) == FactionDefinition.Relationship.HOSTILE
+
 # ============================================================
 # PERCEPTION
 # ============================================================
 
-## Determines whether the Hollow can detect the player using
-## detection range, directional vision, proximity awareness
-## and physical line of sight.
+## Compatibility interface for player-specific perception.
 func can_see_player() -> bool:
-	if not is_instance_valid(player):
+	return can_see_target(player)
+
+
+## Determines whether a character is detectable using
+## distance, directional vision and proximity awareness.
+func can_see_target(target_body: CharacterBody3D) -> bool:
+	if not is_instance_valid(target_body):
 		return false
 
-	# Calculate the horizontal direction to the player.
-	var direction_to_player = player.global_position - global_position
-	direction_to_player.y = 0.0
+	if target_body == self:
+		return false
 
-	var distance = direction_to_player.length()
+	var direction_to_target = (
+		target_body.global_position - global_position
+	)
 
-	# Reject targets outside the maximum detection distance.
+	direction_to_target.y = 0.0
+
+	var distance = direction_to_target.length()
+
 	if distance > detection_range:
 		return false
 
-	# Nearby targets bypass the directional restriction.
-	# Physical obstructions must still be checked.
+	# Nearby characters bypass directional restrictions.
 	if distance > proximity_detection_range:
-		# Godot uses the negative local Z axis as forward.
 		var forward = -global_transform.basis.z
 		forward.y = 0.0
 		forward = forward.normalized()
 
-		var direction = direction_to_player.normalized()
+		var direction = direction_to_target.normalized()
 		var angle = forward.angle_to(direction)
 		var half_fov = deg_to_rad(field_of_view / 2.0)
 
-		# Reject targets outside the Hollow's vision cone.
 		if angle > half_fov:
 			return false
 
-	return has_clear_line_of_sight()
+	return has_clear_line_of_sight_to(target_body)
 
 
-## Performs a physics raycast between the Hollow and the player
-## to determine whether an obstacle blocks their line of sight.
-##
-## This check is independent of the Hollow's field of view and
-## can therefore also be used to validate committed attacks.
+## Compatibility interface for player-specific line of sight.
 func has_clear_line_of_sight() -> bool:
-	if not is_instance_valid(player):
+	return has_clear_line_of_sight_to(player)
+
+
+## Determines whether physical obstacles obstruct the
+## line of sight between this character and another.
+##
+## Independent of directional vision and faction membership.
+func has_clear_line_of_sight_to(
+	target_body: CharacterBody3D
+) -> bool:
+	if not is_instance_valid(target_body):
 		return false
 
-	# Cast from the Hollow's eye level towards the player's body.
+	if target_body == self:
+		return false
+
 	var origin = global_position + Vector3.UP * 1.5
-	var target = player.global_position + Vector3.UP * 1.0
+	var target = target_body.global_position + Vector3.UP * 1.0
 
 	var query = PhysicsRayQueryParameters3D.create(
 		origin,
 		target
 	)
 
-	# Exclude both characters to prevent their own collision
-	# shapes from obstructing the ray.
-	query.exclude = [get_rid(), player.get_rid()]
+	# Exclude both participants from the raycast.
+	query.exclude = [
+		get_rid(),
+		target_body.get_rid()
+	]
 
 	var result = get_world_3d().direct_space_state.intersect_ray(
 		query
@@ -520,7 +584,7 @@ func has_clear_line_of_sight() -> bool:
 ## The Hollow investigates this location rather than gaining
 ## immediate knowledge of the player's current position.
 func investigate_attack_origin(attack_origin: Vector3) -> void:
-	if not is_instance_valid(player) or player.is_dead:
+	if not is_hostile_to_combat_target():
 		return
 
 	# Do not interrupt committed attacks or recovery phases.
@@ -530,7 +594,7 @@ func investigate_attack_origin(attack_origin: Vector3) -> void:
 
 	# Preserve more accurate information if the player
 	# is already within the Hollow's perception.
-	if can_see_player():
+	if can_see_target(combat_target):
 		return
 
 	is_patrol_scanning = false
@@ -557,9 +621,9 @@ func investigate_attack_origin(attack_origin: Vector3) -> void:
 # CHASE BEHAVIOUR
 # ============================================================
 
-## Pursues the player's last known position using navigation
+## Pursues the target's last known position using navigation
 ## pathfinding, periodically refreshing the destination.
-func chase_player() -> void:
+func chase_target() -> void:
 	# Wait until the navigation map has been synchronised.
 	if NavigationServer3D.map_get_iteration_id(
 		navigation_agent.get_navigation_map()
@@ -619,8 +683,7 @@ func receive_damage(info: DamageInfo) -> int:
 	if health <= 0:
 		return actual_damage
 
-	# Only attributed player damage can provoke hostility
-	# towards the player.
+	# Record personal hostility towards the player.
 	if is_instance_valid(info.instigator) \
 	and is_instance_valid(player) \
 	and info.instigator == player:
@@ -628,10 +691,14 @@ func receive_damage(info: DamageInfo) -> int:
 		if retaliate_when_attacked:
 			provoked_by_player = true
 
-		if is_hostile_to_player() \
-		and damage_awareness_enabled \
-		and info.has_attack_origin:
-			investigate_attack_origin(info.attack_origin)
+	# Investigate attacks attributed to the selected target.
+	if is_instance_valid(info.instigator) \
+	and info.instigator == combat_target \
+	and is_hostile_to_combat_target() \
+	and damage_awareness_enabled \
+	and info.has_attack_origin:
+
+		investigate_attack_origin(info.attack_origin)
 
 	return actual_damage
 
@@ -657,35 +724,38 @@ func receive_attack(
 
 	receive_damage(info)
 
-## Begins an attack windup and turns the Hollow towards the player.
-## Damage is not applied until the windup phase has completed.
+## Begins an attack windup and faces the selected target.
 func start_attack() -> void:
+	if not is_hostile_to_combat_target():
+		return
+
 	current_state = State.ATTACK_WINDUP
 	attack_phase_timer = attack_windup_duration
 
-	var direction = player.global_position - global_position
+	var direction = (
+		combat_target.global_position - global_position
+	)
+
 	direction.y = 0.0
 
 	if direction.length() > 0.01:
 		look_at(global_position + direction, Vector3.UP)
 
 
-## Completes the attack windup and validates whether the player
-## is still within attack range and unobstructed.
-##
-## The attack enters recovery regardless of whether it succeeds.
+## Completes the attack windup and validates whether the
+## selected target remains hostile, alive and within range.
 func attack_windup() -> void:
 	if attack_phase_timer > 0.0:
 		return
 
-	if is_instance_valid(player) and not player.is_dead:
+	if is_hostile_to_combat_target():
 		var distance = global_position.distance_to(
-			player.global_position
+			combat_target.global_position
 		)
 
-		# Do not apply the perception cone to committed attacks.
-		# The player must still be within range and unobstructed.
-		if distance <= attack_range and has_clear_line_of_sight():
+		if distance <= attack_range \
+		and has_clear_line_of_sight_to(combat_target):
+
 			var info = DamageInfo.new(
 				attack_damage,
 				DamageInfo.DamageType.PHYSICAL
@@ -697,11 +767,10 @@ func attack_windup() -> void:
 			info.attack_origin = global_position
 			info.has_attack_origin = true
 
-			player.receive_damage(info)
+			combat_target.receive_damage(info)
 
 	current_state = State.ATTACK_RECOVERY
 	attack_phase_timer = attack_recovery_duration
-
 
 ## Prevents additional attacks until the recovery timer expires,
 ## then returns the Hollow to its chase state.
