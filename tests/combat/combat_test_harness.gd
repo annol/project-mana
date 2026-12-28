@@ -48,6 +48,16 @@ func execute_test() -> void:
 	info.ability_id = &"debug_damage"
 	info.allow_self_damage = allow_self_damage
 
+	var relationship = FactionComponent.relationship_between(
+		instigator,
+		victim
+	)
+
+	print(
+		"Combat test relationship: ",
+		FactionDefinition.Relationship.keys()[relationship]
+	)
+
 	var actual_damage: int = victim.call(
 		"receive_damage",
 		info

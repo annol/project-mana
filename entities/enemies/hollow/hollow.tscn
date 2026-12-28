@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="3_nfwgi"]
 [ext_resource type="Script" uid="uid://bcxehf6o7vphn" path="res://systems/debug/debug_perception.gd" id="5_mp5bl"]
 [ext_resource type="Script" uid="uid://odciwjvapcdc" path="res://components/health/health_component.gd" id="6_le1qf"]
+[ext_resource type="Script" uid="uid://db0boxkcg6t5j" path="res://components/factions/faction_component.gd" id="7_dc2em"]
+[ext_resource type="Resource" uid="uid://bx0utcyhfyms2" path="res://systems/factions/definitions/hollow.tres" id="8_421d7"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6m5f"]
 albedo_color = Color(0.39215687, 0.47843137, 0.3137255, 1)
@@ -75,3 +77,7 @@ avoidance_priority = 0.5
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1371888891]
 script = ExtResource("6_le1qf")
+
+[node name="FactionComponent" type="Node" parent="." unique_id=992939576]
+script = ExtResource("7_dc2em")
+faction = ExtResource("8_421d7")

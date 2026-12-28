@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FactionDefinition" format=3 uid="uid://bjqdantjdpaxc"]
+
+[ext_resource type="Script" uid="uid://0kia3nl0jnjt" path="res://systems/factions/faction_definition.gd" id="1_8kexp"]
+
+[resource]
+script = ExtResource("1_8kexp")
+faction_id = &"player"
+display_name = "Player"
+hostile_factions = Array[StringName]([&"hollow"])
+metadata/_custom_type_script = "uid://0kia3nl0jnjt"

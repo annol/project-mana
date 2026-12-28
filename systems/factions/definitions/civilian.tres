@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FactionDefinition" format=3 uid="uid://d20tm7qlfwwrb"]
+
+[ext_resource type="Script" uid="uid://0kia3nl0jnjt" path="res://systems/factions/faction_definition.gd" id="1_dgmtl"]
+
+[resource]
+script = ExtResource("1_dgmtl")
+metadata/_custom_type_script = "uid://0kia3nl0jnjt"

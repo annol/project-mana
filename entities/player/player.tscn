@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://l8h7b275fg8r" path="res://components/mana/mana_component.gd" id="4_fkugw"]
 [ext_resource type="Script" uid="uid://dc7cxvkmw16fw" path="res://combat/damage/damage_profile.gd" id="4_qiwj3"]
 [ext_resource type="Script" uid="uid://decseua833m4c" path="res://effects/mana_absorption/mana_absorption_effect.gd" id="6_8fjmc"]
+[ext_resource type="Script" uid="uid://db0boxkcg6t5j" path="res://components/factions/faction_component.gd" id="8_bectd"]
+[ext_resource type="Resource" uid="uid://bjqdantjdpaxc" path="res://systems/factions/definitions/player.tres" id="9_wvtmh"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
 radius = 0.4
@@ -75,3 +77,7 @@ process_material = SubResource("ParticleProcessMaterial_fkugw")
 draw_pass_1 = SubResource("SphereMesh_8fjmc")
 script = ExtResource("6_8fjmc")
 mana_component = NodePath("../ManaComponent")
+
+[node name="FactionComponent" type="Node" parent="." unique_id=408268647]
+script = ExtResource("8_bectd")
+faction = ExtResource("9_wvtmh")
