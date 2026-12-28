@@ -121,18 +121,18 @@ Develop atmospheric exploration and tactical enemy perception.
 
 ## v0.4.0 — Arcane Arts
 ### Magic and world interaction
-**Status: Design agreed; implementation pending**
+**Status: In development — Stage 1 complete**
 
 Establish a flexible, tactical magic framework and interactive world foundations. Magic is the primary player combat method for this milestone; physical combat is deferred.
 
 See the [Spell Catalogue](docs/design/SPELL_CATALOGUE.md) for the spell concepts, agreed rules and outstanding balance decisions.
 
 ### 1. Health, mana and damage architecture
-- [ ] Reusable health and mana components, healing, damage and death signals
-- [ ] Structured damage information, damage types, resistances and immunities
-- [ ] Configurable mana restoration, depletion and slow natural regeneration
-- [ ] Magical vitality: spell effectiveness scales with current mana reserves
-- [ ] Physical fatigue and movement penalties at very low mana, without making escape impossible
+- [x] Reusable health and mana components, healing, damage and death signals
+- [x] Structured damage information, damage types, resistances and immunities
+- [x] Configurable mana restoration, depletion and slow natural regeneration
+- [x] Magical vitality: spell effectiveness scales with current mana reserves
+- [x] Physical fatigue and movement penalties at very low mana, without making escape impossible
 
 ### 2. Friendly fire and damage attribution
 - [ ] Record damage source, instigator and victim
