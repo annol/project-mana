@@ -14,7 +14,9 @@ class_name DamageEvent
 enum BlockReason {
 	NONE,
 	SELF_DAMAGE_DISABLED,
-	DAMAGE_TYPE_IMMUNITY
+	DAMAGE_TYPE_IMMUNITY,
+	INVULNERABLE,
+	ESSENTIAL_PROTECTION
 }
 
 ## Reason why an incoming attack caused no damage.
@@ -65,6 +67,9 @@ var health_after: int = 0
 ## Whether the attack caused the victim's death.
 var lethal: bool = false
 
+## Whether essential character protection prevented
+## an otherwise lethal attack from causing death.
+var lethal_prevented: bool = false
 
 # ============================================================
 # SPATIAL INFORMATION

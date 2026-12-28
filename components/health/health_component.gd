@@ -29,6 +29,14 @@ signal damage_resolved(event: DamageEvent)
 ## structured incoming damage.
 @export var damage_profile: DamageProfile
 
+@export_group("Damage Protection")
+
+## Prevents all incoming health damage.
+@export var invulnerable: bool = false
+
+## Prevents health damage from reducing health below one.
+@export var essential: bool = false
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -69,26 +77,48 @@ func initialise(maximum_health: int) -> void:
 # DAMAGE AND HEALING
 # ============================================================
 
-## Applies positive damage to a living entity.
-## Returns the actual damage dealt, excluding overkill.
+## Applies positive damage while respecting character
+## invulnerability and essential health protection.
+## Returns actual health lost, excluding overkill.
 func apply_damage(amount: int) -> int:
-	if is_dead or amount <= 0:
+	if is_dead or amount <= 0 or invulnerable:
 		return 0
 
-	var actual_damage: int = mini(amount, _current_health)
+	var minimum_health: int = 0
+
+	if essential:
+		minimum_health = 1
+
+	var maximum_damage: int = maxi(
+		_current_health - minimum_health,
+		0
+	)
+
+	var actual_damage: int = mini(
+		amount,
+		maximum_damage
+	)
+
+	if actual_damage <= 0:
+		return 0
+
 	_current_health -= actual_damage
 
 	var lethal: bool = is_dead
 
-	health_changed.emit(_current_health, _max_health)
+	health_changed.emit(
+		_current_health,
+		_max_health
+	)
 
 	if lethal:
 		died.emit()
 
 	return actual_damage
 
-## Resolves incoming damage, enforcing attack permissions
-## before applying resistance and publishing combat events.
+## Resolves incoming attacks, applying damage permissions,
+## target protection and resistance before publishing the
+## resulting combat event.
 func apply_damage_info(info: DamageInfo) -> int:
 	if not is_instance_valid(info):
 		return 0
@@ -104,7 +134,7 @@ func apply_damage_info(info: DamageInfo) -> int:
 	event.health_before = current_health
 	event.health_after = current_health
 
-	# Self-damage requires explicit permission.
+	# Validate self-damage permission.
 	if event.is_self_damage and not info.allow_self_damage:
 		event.block_reason = (
 			DamageEvent.BlockReason.SELF_DAMAGE_DISABLED
@@ -113,7 +143,16 @@ func apply_damage_info(info: DamageInfo) -> int:
 		damage_resolved.emit(event)
 		return 0
 
-	# Apply target-specific damage mitigation.
+	# Invulnerability prevents all incoming health damage.
+	if invulnerable:
+		event.block_reason = (
+			DamageEvent.BlockReason.INVULNERABLE
+		)
+
+		damage_resolved.emit(event)
+		return 0
+
+	# Apply damage resistance and vulnerability.
 	var resolved_damage: int = info.amount
 
 	if is_instance_valid(damage_profile):
@@ -131,6 +170,12 @@ func apply_damage_info(info: DamageInfo) -> int:
 		damage_resolved.emit(event)
 		return 0
 
+	# Record whether essential protection prevents death.
+	event.lethal_prevented = (
+		essential
+		and resolved_damage >= current_health
+	)
+
 	event.actual_damage = apply_damage(
 		resolved_damage
 	)
@@ -143,6 +188,13 @@ func apply_damage_info(info: DamageInfo) -> int:
 		event.health_before > 0
 		and event.health_after == 0
 	)
+
+	# An essential character already at minimum health
+	# cannot receive any further health damage.
+	if event.lethal_prevented and event.actual_damage == 0:
+		event.block_reason = (
+			DamageEvent.BlockReason.ESSENTIAL_PROTECTION
+		)
 
 	damage_resolved.emit(event)
 
