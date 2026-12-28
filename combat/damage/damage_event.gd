@@ -7,6 +7,24 @@ class_name DamageEvent
 ## and names so the record remains usable after its
 ## source or victim has been removed from the scene.
 
+# ============================================================
+# DAMAGE OUTCOMES
+# ============================================================
+
+enum BlockReason {
+	NONE,
+	SELF_DAMAGE_DISABLED,
+	DAMAGE_TYPE_IMMUNITY
+}
+
+## Reason why an incoming attack caused no damage.
+var block_reason: BlockReason = BlockReason.NONE
+
+## Whether the instigator and victim are the same character.
+var is_self_damage: bool = false
+
+## Whether the originating attack permits self-damage.
+var self_damage_allowed: bool = false
 
 # ============================================================
 # ATTRIBUTION
@@ -83,3 +101,10 @@ func _init(
 	if is_instance_valid(victim):
 		victim_id = victim.get_instance_id()
 		victim_name = str(victim.name)
+
+	self_damage_allowed = info.allow_self_damage
+
+	is_self_damage = (
+		victim_id != 0
+		and instigator_id == victim_id
+	)

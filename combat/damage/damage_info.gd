@@ -33,6 +33,13 @@ var amount: int = 0
 ## Classification of the incoming damage.
 var damage_type: DamageType = DamageType.UNTYPED
 
+# ============================================================
+# DAMAGE PERMISSIONS
+# ============================================================
+
+## Whether this attack is permitted to damage its instigator.
+## Self-damage must be explicitly enabled by the attack.
+var allow_self_damage: bool = false
 
 # ============================================================
 # DAMAGE ATTRIBUTION

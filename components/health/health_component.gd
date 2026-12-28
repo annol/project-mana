@@ -87,9 +87,8 @@ func apply_damage(amount: int) -> int:
 
 	return actual_damage
 
-## Resolves structured incoming damage and publishes
-## a combat event containing the resulting outcome.
-## Returns the actual health lost, excluding overkill.
+## Resolves incoming damage, enforcing attack permissions
+## before applying resistance and publishing combat events.
 func apply_damage_info(info: DamageInfo) -> int:
 	if not is_instance_valid(info):
 		return 0
@@ -97,14 +96,24 @@ func apply_damage_info(info: DamageInfo) -> int:
 	if is_dead or info.amount <= 0:
 		return 0
 
-	# Capture attribution before damage can destroy an entity.
 	var event = DamageEvent.new(
 		info,
 		get_parent()
 	)
 
 	event.health_before = current_health
+	event.health_after = current_health
 
+	# Self-damage requires explicit permission.
+	if event.is_self_damage and not info.allow_self_damage:
+		event.block_reason = (
+			DamageEvent.BlockReason.SELF_DAMAGE_DISABLED
+		)
+
+		damage_resolved.emit(event)
+		return 0
+
+	# Apply target-specific damage mitigation.
 	var resolved_damage: int = info.amount
 
 	if is_instance_valid(damage_profile):
@@ -113,6 +122,14 @@ func apply_damage_info(info: DamageInfo) -> int:
 		)
 
 	event.resolved_damage = resolved_damage
+
+	if resolved_damage <= 0:
+		event.block_reason = (
+			DamageEvent.BlockReason.DAMAGE_TYPE_IMMUNITY
+		)
+
+		damage_resolved.emit(event)
+		return 0
 
 	event.actual_damage = apply_damage(
 		resolved_damage

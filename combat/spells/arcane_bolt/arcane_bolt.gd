@@ -114,6 +114,7 @@ func apply_impact_damage(collider: Object) -> void:
 		info.instigator = caster
 
 	info.ability_id = &"arcane_bolt"
+	info.allow_self_damage = false
 	info.attack_origin = attack_origin
 	info.has_attack_origin = true
 

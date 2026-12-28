@@ -331,6 +331,111 @@ func _initialize() -> void:
 	victim.remove_child(component)
 	victim.free()
 
+	# Configurable self-damage.
+	component.initialise(100)
+	component.damage_profile = null
+
+	var self_target = Node.new()
+	self_target.name = "SelfDamageTestCharacter"
+	self_target.add_child(component)
+
+	var self_attack = DamageInfo.new(
+		20,
+		DamageInfo.DamageType.ARCANE
+	)
+
+	self_attack.instigator = self_target
+	self_attack.source = self_target
+
+	previous_count = events.size()
+
+	_check(
+		component.apply_damage_info(self_attack) == 0
+		and component.current_health == 100
+		and events.size() == previous_count,
+		"Self-damage blocked by default"
+	)
+
+	_check(
+		combat_events.back().is_self_damage
+		and not combat_events.back().self_damage_allowed
+		and combat_events.back().block_reason
+			== DamageEvent.BlockReason.SELF_DAMAGE_DISABLED,
+		"Blocked self-damage event"
+	)
+
+	self_attack.allow_self_damage = true
+
+	_check(
+		component.apply_damage_info(self_attack) == 20
+		and component.current_health == 80
+		and combat_events.back().self_damage_allowed
+		and combat_events.back().block_reason
+			== DamageEvent.BlockReason.NONE,
+		"Explicitly permitted self-damage"
+	)
+
+	# Permitted self-damage still respects resistance.
+	var self_profile = DamageProfile.new()
+	self_profile.arcane_resistance = 50.0
+	component.damage_profile = self_profile
+
+	_check(
+		component.apply_damage_info(self_attack) == 10
+		and component.current_health == 70,
+		"Self-damage respects resistance"
+	)
+
+	self_profile.arcane_resistance = 100.0
+
+	_check(
+		component.apply_damage_info(self_attack) == 0
+		and component.current_health == 70
+		and combat_events.back().block_reason
+			== DamageEvent.BlockReason.DAMAGE_TYPE_IMMUNITY,
+		"Self-damage respects immunity"
+	)
+
+	# Self-damage rules do not restrict other attackers.
+	component.damage_profile = null
+
+	var external_attacker = Node.new()
+	external_attacker.name = "ExternalAttacker"
+
+	self_attack.instigator = external_attacker
+	self_attack.allow_self_damage = false
+
+	_check(
+		component.apply_damage_info(self_attack) == 20
+		and component.current_health == 50
+		and not combat_events.back().is_self_damage,
+		"External attacks remain permitted"
+	)
+
+	# Unattributed environmental damage remains valid.
+	self_attack.instigator = null
+	self_attack.source = null
+
+	_check(
+		component.apply_damage_info(self_attack) == 20
+		and component.current_health == 30,
+		"Unattributed environmental damage"
+	)
+
+	var self_event_count: int = combat_events.size()
+
+	_check(
+		component.apply_damage(10) == 10
+		and component.current_health == 20
+		and combat_events.size() == self_event_count,
+		"Direct health operation remains independent"
+	)
+
+	external_attacker.free()
+
+	self_target.remove_child(component)
+	self_target.free()
+
 	component.free()
 	other.free()
 
