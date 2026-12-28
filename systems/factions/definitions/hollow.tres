@@ -4,4 +4,7 @@
 
 [resource]
 script = ExtResource("1_u8uq7")
+faction_id = &"hollow"
+display_name = "Hollow"
+hostile_factions = Array[StringName]([&"player"])
 metadata/_custom_type_script = "uid://0kia3nl0jnjt"

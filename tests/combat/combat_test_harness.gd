@@ -58,6 +58,16 @@ func execute_test() -> void:
 		FactionDefinition.Relationship.keys()[relationship]
 	)
 
+	var health_component = victim.get_node_or_null(
+		"HealthComponent"
+	) as HealthComponent
+
+	if is_instance_valid(health_component):
+		health_component.damage_resolved.connect(
+			_on_test_damage_resolved,
+			CONNECT_ONE_SHOT
+		)
+
 	var actual_damage: int = victim.call(
 		"receive_damage",
 		info
@@ -67,4 +77,41 @@ func execute_test() -> void:
 		"Combat test | Requested: ", damage,
 		" | Actual: ", actual_damage,
 		" | Self-damage allowed: ", allow_self_damage
+	)
+
+	# Disconnect if the attempted attack did not produce an event.
+	if is_instance_valid(health_component):
+		if health_component.damage_resolved.is_connected(
+			_on_test_damage_resolved
+		):
+			health_component.damage_resolved.disconnect(
+				_on_test_damage_resolved
+			)
+
+## Reports faction attribution from the actual resolved event.
+func _on_test_damage_resolved(event: DamageEvent) -> void:
+	print(
+		"Instigator faction: ", event.instigator_faction_id,
+		" | Victim faction: ", event.victim_faction_id
+	)
+
+	print(
+		"Instigator relationship: ",
+		FactionDefinition.Relationship.keys()[
+			event.instigator_relationship
+		]
+	)
+
+	print(
+		"Victim relationship: ",
+		FactionDefinition.Relationship.keys()[
+			event.victim_relationship
+		]
+	)
+
+	print(
+		"Friendly fire: ", event.is_friendly_fire,
+		" | Neutral attack: ", event.is_neutral_attack,
+		" | Self-damage: ", event.is_self_damage,
+		" | Actual damage: ", event.actual_damage
 	)

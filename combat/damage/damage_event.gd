@@ -43,6 +43,32 @@ var victim_name: String = ""
 
 var ability_id: StringName = &""
 
+# ============================================================
+# FACTION ATTRIBUTION
+# ============================================================
+
+## Faction membership captured at the time of the attack.
+var instigator_faction_id: StringName = &""
+var victim_faction_id: StringName = &""
+
+## Whether the responsible attacker is known.
+var has_known_instigator: bool = false
+
+## Attacker's attitude towards the victim.
+var instigator_relationship: FactionDefinition.Relationship = (
+	FactionDefinition.Relationship.NEUTRAL
+)
+
+## Victim's attitude towards the attacker.
+var victim_relationship: FactionDefinition.Relationship = (
+	FactionDefinition.Relationship.NEUTRAL
+)
+
+## Whether the attack was directed towards a friendly target.
+var is_friendly_fire: bool = false
+
+## Whether the attack was directed towards a neutral target.
+var is_neutral_attack: bool = false
 
 # ============================================================
 # DAMAGE INFORMATION
@@ -112,4 +138,73 @@ func _init(
 	is_self_damage = (
 		victim_id != 0
 		and instigator_id == victim_id
+	)
+
+	capture_faction_context(info, victim)
+
+# ============================================================
+# FACTION CONTEXT
+# ============================================================
+
+## Captures faction membership and directional relationships
+## before damage or character reactions can alter them.
+func capture_faction_context(
+	info: DamageInfo,
+	victim: Node
+) -> void:
+	has_known_instigator = is_instance_valid(
+		info.instigator
+	)
+
+	var attacker_faction: FactionComponent
+	var target_faction: FactionComponent
+
+	if has_known_instigator:
+		attacker_faction = FactionComponent.find_on(
+			info.instigator
+		)
+
+	if is_instance_valid(victim):
+		target_faction = FactionComponent.find_on(
+			victim
+		)
+
+	if is_instance_valid(attacker_faction):
+		instigator_faction_id = (
+			attacker_faction.get_faction_id()
+		)
+
+		instigator_relationship = (
+			attacker_faction.get_relationship_to(
+				target_faction
+			)
+		)
+
+	if is_instance_valid(target_faction):
+		victim_faction_id = (
+			target_faction.get_faction_id()
+		)
+
+		victim_relationship = (
+			target_faction.get_relationship_to(
+				attacker_faction
+			)
+		)
+
+	# Self-damage and unattributed damage are classified
+	# separately from interpersonal attacks.
+	if not has_known_instigator:
+		return
+
+	if victim_id == 0 or is_self_damage:
+		return
+
+	is_friendly_fire = (
+		instigator_relationship
+		== FactionDefinition.Relationship.FRIENDLY
+	)
+
+	is_neutral_attack = (
+		instigator_relationship
+		== FactionDefinition.Relationship.NEUTRAL
 	)

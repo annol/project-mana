@@ -113,6 +113,107 @@ func _initialize() -> void:
 		"Missing participant is neutral"
 	)
 
+	# Faction-aware combat events.
+	var target_health = HealthComponent.new()
+	neutral_entity.add_child(target_health)
+	target_health.initialise(100)
+
+	var civilian_component = FactionComponent.new()
+	civilian_component.name = "FactionComponent"
+	civilian_component.faction = civilian_faction
+	neutral_entity.add_child(civilian_component)
+
+	var faction_events: Array[DamageEvent] = []
+
+	target_health.damage_resolved.connect(
+		func(event: DamageEvent) -> void:
+			faction_events.append(event)
+	)
+
+	var faction_attack = DamageInfo.new(
+		10,
+		DamageInfo.DamageType.ARCANE
+	)
+
+	faction_attack.instigator = player_entity
+
+	# Player currently considers civilians friendly.
+	_check(
+		target_health.apply_damage_info(faction_attack) == 10
+		and faction_events.back().is_friendly_fire,
+		"Friendly fire remains permitted"
+	)
+
+	var friendly_event = faction_events.back()
+
+	_check(
+		friendly_event.instigator_faction_id == &"player"
+		and friendly_event.victim_faction_id == &"civilian",
+		"Combat event faction attribution"
+	)
+
+	_check(
+		friendly_event.instigator_relationship
+			== FactionDefinition.Relationship.FRIENDLY
+		and friendly_event.victim_relationship
+			== FactionDefinition.Relationship.NEUTRAL,
+		"Directional combat relationships"
+	)
+
+	# Hollows consider civilians neutral.
+	faction_attack.instigator = hollow_entity
+
+	_check(
+		target_health.apply_damage_info(faction_attack) == 10
+		and faction_events.back().is_neutral_attack
+		and not faction_events.back().is_friendly_fire,
+		"Neutral attacks remain permitted"
+	)
+
+	# Environmental damage is not classified as interpersonal.
+	faction_attack.instigator = null
+
+	_check(
+		target_health.apply_damage_info(faction_attack) == 10
+		and not faction_events.back().has_known_instigator
+		and not faction_events.back().is_neutral_attack
+		and not faction_events.back().is_friendly_fire,
+		"Unattributed damage classification"
+	)
+
+	# Self-damage must not be classified as friendly fire.
+	faction_attack.instigator = neutral_entity
+	faction_attack.allow_self_damage = true
+
+	_check(
+		target_health.apply_damage_info(faction_attack) == 10
+		and faction_events.back().is_self_damage
+		and not faction_events.back().is_friendly_fire,
+		"Self-damage classified independently"
+	)
+
+	# Invulnerability still produces faction-aware events.
+	target_health.invulnerable = true
+	faction_attack.instigator = player_entity
+
+	_check(
+		target_health.apply_damage_info(faction_attack) == 0
+		and faction_events.back().is_friendly_fire
+		and faction_events.back().block_reason
+			== DamageEvent.BlockReason.INVULNERABLE,
+		"Blocked friendly attack retains attribution"
+	)
+
+	# Previously captured relationships remain unchanged.
+	player_faction.friendly_factions.clear()
+
+	_check(
+		friendly_event.is_friendly_fire
+		and friendly_event.instigator_relationship
+			== FactionDefinition.Relationship.FRIENDLY,
+		"Combat faction snapshot remains independent"
+	)
+
 	player_entity.free()
 	hollow_entity.free()
 	neutral_entity.free()

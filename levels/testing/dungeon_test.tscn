@@ -271,6 +271,13 @@ patrol_route = NodePath("../../PatrolRoutes/Hollow3Patrol")
 [node name="TrainingDummy" parent="Enemies" unique_id=863780124 instance=ExtResource("5_41mcy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.622837, 0, 18.497307)
 
+[node name="CombatTestHarness" type="Node" parent="Enemies" unique_id=1031831765 node_paths=PackedStringArray("victim")]
+script = ExtResource("14_wro36")
+victim = NodePath("../Hollow")
+damage = 10
+damage_type = 1
+enabled = true
+
 [node name="PatrolRoutes" type="Node3D" parent="." unique_id=1396931162]
 
 [node name="HollowPatrol" type="Node3D" parent="PatrolRoutes" unique_id=30637830]
@@ -359,10 +366,6 @@ player = NodePath("../../Player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8692865, 0, -18.08387)
 
 [node name="ManaCrystalBattleTest" parent="." unique_id=2084092198 instance=ExtResource("11_45rt1")]
-
-[node name="CombatTestHarness" type="Node" parent="." unique_id=1031831765 node_paths=PackedStringArray("victim")]
-script = ExtResource("14_wro36")
-victim = NodePath("../Player")
 
 [editable path="NavigationRegion/Pillars/PillarNW"]
 [editable path="NavigationRegion/Pillars/PillarNE"]
