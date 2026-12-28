@@ -15,6 +15,10 @@ signal health_changed(current: int, maximum: int)
 ## Emitted once when damage reduces health to zero.
 signal died
 
+## Emitted after a valid incoming attack has been resolved,
+## including attacks that cause no damage due to immunity.
+signal damage_resolved(event: DamageEvent)
+
 # ============================================================
 # CONFIGURATION
 # ============================================================
@@ -83,12 +87,23 @@ func apply_damage(amount: int) -> int:
 
 	return actual_damage
 
-## Applies structured damage after calculating resistance
-## and vulnerability modifiers.
+## Resolves structured incoming damage and publishes
+## a combat event containing the resulting outcome.
 ## Returns the actual health lost, excluding overkill.
 func apply_damage_info(info: DamageInfo) -> int:
 	if not is_instance_valid(info):
 		return 0
+
+	if is_dead or info.amount <= 0:
+		return 0
+
+	# Capture attribution before damage can destroy an entity.
+	var event = DamageEvent.new(
+		info,
+		get_parent()
+	)
+
+	event.health_before = current_health
 
 	var resolved_damage: int = info.amount
 
@@ -97,7 +112,24 @@ func apply_damage_info(info: DamageInfo) -> int:
 			info
 		)
 
-	return apply_damage(resolved_damage)
+	event.resolved_damage = resolved_damage
+
+	event.actual_damage = apply_damage(
+		resolved_damage
+	)
+
+	event.health_after = (
+		event.health_before - event.actual_damage
+	)
+
+	event.lethal = (
+		event.health_before > 0
+		and event.health_after == 0
+	)
+
+	damage_resolved.emit(event)
+
+	return event.actual_damage
 
 ## Restores health to a living entity, without exceeding maximum health.
 ## Returns the actual health restored. Healing does not revive the dead.

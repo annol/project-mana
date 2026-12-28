@@ -212,6 +212,125 @@ func _initialize() -> void:
 		"Healing unaffected by resistance"
 	)
 
+	# Combat event attribution and outcomes.
+	component.initialise(100)
+	component.damage_profile = null
+
+	var combat_events: Array[DamageEvent] = []
+
+	component.damage_resolved.connect(
+		func(event: DamageEvent) -> void:
+			combat_events.append(event)
+	)
+
+	var victim = Node.new()
+	victim.name = "TestVictim"
+	victim.add_child(component)
+
+	var source_node = Node.new()
+	source_node.name = "TestProjectile"
+
+	var instigator_node = Node.new()
+	instigator_node.name = "TestCaster"
+
+	var attack = DamageInfo.new(
+		25,
+		DamageInfo.DamageType.ARCANE
+	)
+
+	attack.source = source_node
+	attack.instigator = instigator_node
+	attack.ability_id = &"arcane_bolt"
+	attack.attack_origin = Vector3(1.0, 0.0, 2.0)
+	attack.has_attack_origin = true
+
+	component.apply_damage_info(attack)
+
+	_check(
+		combat_events.size() == 1,
+		"Structured combat event emitted"
+	)
+
+	var event = combat_events.back()
+
+	_check(
+		event.source_id == source_node.get_instance_id()
+		and event.instigator_id == instigator_node.get_instance_id()
+		and event.victim_id == victim.get_instance_id(),
+		"Combat event attribution"
+	)
+
+	_check(
+		event.ability_id == &"arcane_bolt"
+		and event.damage_type == DamageInfo.DamageType.ARCANE
+		and event.has_attack_origin
+		and event.attack_origin == Vector3(1.0, 0.0, 2.0),
+		"Combat event attack information"
+	)
+
+	_check(
+		event.requested_damage == 25
+		and event.resolved_damage == 25
+		and event.actual_damage == 25
+		and event.health_before == 100
+		and event.health_after == 75
+		and not event.lethal,
+		"Combat event damage outcome"
+	)
+
+	# Immunity still produces a valid combat event.
+	var event_profile = DamageProfile.new()
+	event_profile.arcane_resistance = 100.0
+	component.damage_profile = event_profile
+
+	component.apply_damage_info(attack)
+
+	_check(
+		combat_events.size() == 2
+		and combat_events.back().actual_damage == 0
+		and component.current_health == 75,
+		"Immune combat event"
+	)
+
+	# Lethal damage excludes overkill.
+	component.damage_profile = null
+	attack.amount = 200
+
+	component.apply_damage_info(attack)
+
+	_check(
+		combat_events.back().requested_damage == 200
+		and combat_events.back().actual_damage == 75
+		and combat_events.back().lethal
+		and combat_events.back().health_after == 0,
+		"Lethal combat event"
+	)
+
+	var event_count: int = combat_events.size()
+
+	component.apply_damage_info(attack)
+	component.apply_damage_info(null)
+
+	_check(
+		combat_events.size() == event_count,
+		"Reject invalid or post-death combat events"
+	)
+
+	# Previously captured attribution survives source removal.
+	source_node.free()
+	instigator_node.free()
+
+	_check(
+		event.source_name == "TestProjectile"
+		and event.instigator_name == "TestCaster"
+		and event.victim_name == "TestVictim"
+		and event.requested_damage == 25,
+		"Combat event snapshot remains independent"
+	)
+
+	victim.remove_child(component)
+	victim.free()
+
 	component.free()
 	other.free()
 
