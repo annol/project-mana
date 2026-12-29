@@ -283,6 +283,9 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 
+	# Register this character for AI target acquisition.
+	add_to_group("combatants")
+
 	# Initialise health management.
 	health_component.initialise(max_health)
 

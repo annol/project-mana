@@ -89,6 +89,12 @@ var field_of_view: float = 120.0
 ## towards the player after receiving damage from them.
 @export var retaliate_when_attacked: bool = true
 
+@export_group("Target Acquisition")
+
+## Interval between automatic target acquisition checks.
+@export_range(0.1, 2.0, 0.05)
+var target_acquisition_interval: float = 0.25
+
 @export_group("Search Behaviour")
 
 ## Maximum time spent searching after losing the player,
@@ -227,6 +233,13 @@ var active_scan_duration: float = 0.0
 ## Character currently selected for combat.
 var combat_target: CharacterBody3D
 
+## Time remaining before the next target acquisition check.
+var target_acquisition_timer: float = 0.0
+
+## Whether automatic target acquisition is disabled
+## by an explicitly assigned initial combat target.
+var manual_targeting: bool = false
+
 # ============================================================
 # INITIALISATION
 # ============================================================
@@ -234,7 +247,7 @@ var combat_target: CharacterBody3D
 ## Initialises health, visibility references, navigation avoidance,
 ## patrol waypoints and independent visual materials.
 func _ready() -> void:
-		# Initialise reusable health management.
+	# Initialise reusable health management.
 	# Validate required health management.
 	if not ComponentValidator.validate(
 		self,
@@ -246,15 +259,26 @@ func _ready() -> void:
 	health_component.initialise(max_health)
 	health_component.died.connect(_on_health_component_died)
 
+	# Register this character for AI target acquisition.
+	add_to_group("combatants")
+
 	# Configure player-facing visibility independently of enemy AI.
 	visuals.observer = player
 	visuals.target_body = self
 
-	# Preserve existing player-targeting behaviour by default.
-	if is_instance_valid(initial_combat_target):
+	# Explicit targets retain manual targeting behaviour.
+	manual_targeting = is_instance_valid(initial_combat_target)
+
+	if manual_targeting:
 		combat_target = initial_combat_target
 	else:
-		combat_target = player
+		combat_target = null
+
+	# Stagger acquisition checks between characters.
+	target_acquisition_timer = randf_range(
+		0.0,
+		target_acquisition_interval
+	)
 
 	# Receive collision-aware velocity from the navigation agent.
 	navigation_agent.velocity_computed.connect(
@@ -315,6 +339,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 
+	update_target_acquisition(delta)
 	update_state()
 
 	# Execute the behaviour associated with the active state.
@@ -456,22 +481,25 @@ func is_hostile_to_player() -> bool:
 		player
 	) == FactionDefinition.Relationship.HOSTILE
 
-## Determines whether the selected combat target exists,
-## supports combat and is still alive.
-func has_living_combat_target() -> bool:
-	if not is_instance_valid(combat_target):
+## Determines whether a character is a living,
+## valid combat participant.
+func is_valid_combat_target(target_body: Variant) -> bool:
+	if not is_instance_valid(target_body):
 		return false
 
-	if combat_target == self:
+	if not target_body is CharacterBody3D:
 		return false
 
-	if combat_target.is_queued_for_deletion():
+	if target_body == self:
 		return false
 
-	if not combat_target.has_method("receive_damage"):
+	if target_body.is_queued_for_deletion():
 		return false
 
-	var target_health = combat_target.get_node_or_null(
+	if not target_body.has_method("receive_damage"):
+		return false
+
+	var target_health = target_body.get_node_or_null(
 		"HealthComponent"
 	) as HealthComponent
 
@@ -480,21 +508,103 @@ func has_living_combat_target() -> bool:
 
 	return target_health.current_health > 0
 
-
-## Determines hostility towards the selected combat target.
-## Personal hostility towards the player takes precedence
-## over the default faction relationship.
-func is_hostile_to_combat_target() -> bool:
-	if not has_living_combat_target():
+## Determines hostility towards a potential combat target.
+## Accepts invalidated references so they can be safely rejected.
+func is_hostile_to_target(target_body: Variant) -> bool:
+	if not is_valid_combat_target(target_body):
 		return false
 
-	if combat_target == player and provoked_by_player:
+	if target_body == player and provoked_by_player:
 		return true
 
 	return FactionComponent.relationship_between(
 		self,
-		combat_target
+		target_body
 	) == FactionDefinition.Relationship.HOSTILE
+
+
+## Validates the currently selected combat target.
+func has_living_combat_target() -> bool:
+	return is_valid_combat_target(combat_target)
+
+
+## Determines hostility towards the current combat target.
+func is_hostile_to_combat_target() -> bool:
+	return is_hostile_to_target(combat_target)
+
+# ============================================================
+# TARGET ACQUISITION
+# ============================================================
+
+## Finds the closest detectable hostile character.
+func find_combat_target() -> CharacterBody3D:
+	var closest_target: CharacterBody3D = null
+	var closest_distance: float = INF
+
+	for candidate in get_tree().get_nodes_in_group(
+		"combatants"
+	):
+		var target_body = candidate as CharacterBody3D
+
+		if not is_hostile_to_target(target_body):
+			continue
+
+		var distance = global_position.distance_to(
+			target_body.global_position
+		)
+
+		# Reject distant candidates before performing raycasts.
+		if distance > detection_range:
+			continue
+
+		if distance >= closest_distance:
+			continue
+
+		if not can_see_target(target_body):
+			continue
+
+		closest_target = target_body
+		closest_distance = distance
+
+	return closest_target
+
+
+## Maintains the selected target or periodically searches
+## for a new hostile character when disengaged.
+func update_target_acquisition(delta: float) -> void:
+	if manual_targeting:
+		return
+
+	target_acquisition_timer = maxf(
+		target_acquisition_timer - delta,
+		0.0
+	)
+
+	var engaged = current_state in [
+		State.CHASE,
+		State.ATTACK_WINDUP,
+		State.ATTACK_RECOVERY,
+		State.SEARCH
+	]
+
+	# Retain a valid opponent through combat and searching.
+	if engaged and is_hostile_to_combat_target():
+		return
+
+	# Clear previous combat activity before selecting
+	# a different target.
+	if engaged:
+		attack_phase_timer = 0.0
+		resume_patrol()
+
+	combat_target = null
+
+	if target_acquisition_timer > 0.0:
+		return
+
+	target_acquisition_timer = target_acquisition_interval
+
+	combat_target = find_combat_target()
 
 # ============================================================
 # PERCEPTION
@@ -592,10 +702,10 @@ func investigate_attack_origin(attack_origin: Vector3) -> void:
 	or current_state == State.ATTACK_RECOVERY:
 		return
 
-	# Preserve more accurate information if the player
-	# is already within the Hollow's perception.
+	# Use the target's current position when directly visible.
+	# Otherwise, investigate the recorded attack origin.
 	if can_see_target(combat_target):
-		return
+		attack_origin = combat_target.global_position
 
 	is_patrol_scanning = false
 	last_known_position = attack_origin
@@ -690,6 +800,30 @@ func receive_damage(info: DamageInfo) -> int:
 
 		if retaliate_when_attacked:
 			provoked_by_player = true
+
+	# An attributed hostile attack can establish a target
+	# when the character is not already engaged.
+	var attacker: CharacterBody3D = null
+
+	if is_instance_valid(info.instigator):
+		attacker = info.instigator as CharacterBody3D
+
+	# Prioritise an immediate hostile threat when searching
+	# or when no valid combat target is currently selected.
+	if not manual_targeting \
+	and damage_awareness_enabled \
+	and info.has_attack_origin \
+	and is_hostile_to_target(attacker):
+
+		var should_reassign = (
+			not is_hostile_to_combat_target()
+			or current_state == State.SEARCH
+		)
+
+		if should_reassign:
+			attack_phase_timer = 0.0
+			resume_patrol()
+			combat_target = attacker
 
 	# Investigate attacks attributed to the selected target.
 	if is_instance_valid(info.instigator) \

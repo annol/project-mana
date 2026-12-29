@@ -30,28 +30,28 @@ size = Vector3(40, 0.1, 50)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sku82"]
 size = Vector3(40, 0.1, 50)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wro36"]
+[sub_resource type="BoxMesh" id="BoxMesh_2o2ec"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2o2ec"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_q64j7"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_q64j7"]
+[sub_resource type="BoxMesh" id="BoxMesh_48oit"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_48oit"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_3b2ch"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3b2ch"]
+[sub_resource type="BoxMesh" id="BoxMesh_o80cm"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_o80cm"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_u8gvt"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_u8gvt"]
+[sub_resource type="BoxMesh" id="BoxMesh_gkck2"]
 size = Vector3(1.5, 3, 1.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_gkck2"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_meeiw"]
 size = Vector3(1.5, 3, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_y6m5f"]
@@ -204,11 +204,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_wro36")
+mesh = SubResource("BoxMesh_2o2ec")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarNW" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_2o2ec")
+shape = SubResource("BoxShape3D_q64j7")
 
 [node name="PillarNE" parent="NavigationRegion/Pillars" unique_id=1109550345 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -4)
@@ -217,11 +217,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarNE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_q64j7")
+mesh = SubResource("BoxMesh_48oit")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarNE" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_48oit")
+shape = SubResource("BoxShape3D_3b2ch")
 
 [node name="PillarSW" parent="NavigationRegion/Pillars" unique_id=1108597210 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4)
@@ -230,11 +230,11 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSW" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_3b2ch")
+mesh = SubResource("BoxMesh_o80cm")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarSW" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_o80cm")
+shape = SubResource("BoxShape3D_u8gvt")
 
 [node name="PillarSE" parent="NavigationRegion/Pillars" unique_id=2072111331 instance=ExtResource("1_id7me")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
@@ -243,28 +243,25 @@ length = 1.5
 thickness = 1.5
 
 [node name="MeshInstance3D" parent="NavigationRegion/Pillars/PillarSE" index="0" unique_id=812948857 node_paths=PackedStringArray("observer")]
-mesh = SubResource("BoxMesh_u8gvt")
+mesh = SubResource("BoxMesh_gkck2")
 observer = NodePath("../../../../Player")
 
 [node name="CollisionShape3D" parent="NavigationRegion/Pillars/PillarSE" index="1" unique_id=705589813]
-shape = SubResource("BoxShape3D_gkck2")
+shape = SubResource("BoxShape3D_meeiw")
 
 [node name="Player" parent="." unique_id=1512077759 instance=ExtResource("3_aek4q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20)
 
 [node name="Enemies" type="Node3D" parent="." unique_id=890179434]
 
-[node name="Hollow" parent="Enemies" unique_id=745113003 node_paths=PackedStringArray("player", "initial_combat_target", "patrol_route") instance=ExtResource("5_p363v")]
+[node name="Hollow" parent="Enemies" unique_id=745113003 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.1, 3)
 player = NodePath("../../Player")
-initial_combat_target = NodePath("../Hollow2")
 patrol_route = NodePath("../../PatrolRoutes/HollowPatrol")
 
-[node name="Hollow2" parent="Enemies" unique_id=693291941 node_paths=PackedStringArray("player", "initial_combat_target", "patrol_route") instance=ExtResource("5_p363v")]
+[node name="Hollow2" parent="Enemies" unique_id=693291941 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, 3)
 player = NodePath("../../Player")
-initial_combat_target = NodePath("../Hollow")
-retaliate_when_attacked = false
 patrol_route = NodePath("../../PatrolRoutes/Hollow2Patrol")
 
 [node name="FactionComponent" parent="Enemies/Hollow2" index="4" unique_id=992939576]
@@ -377,5 +374,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8692865, 0, -18.08387)
 [editable path="NavigationRegion/Pillars/PillarNE"]
 [editable path="NavigationRegion/Pillars/PillarSW"]
 [editable path="NavigationRegion/Pillars/PillarSE"]
-[editable path="Enemies/Hollow"]
 [editable path="Enemies/Hollow2"]
