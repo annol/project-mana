@@ -45,17 +45,45 @@ var direction: Vector3 = Vector3.ZERO
 var caster: CharacterBody3D
 var attack_origin: Vector3
 
+## Damage classification supplied by the spell effect.
+var damage_type: DamageInfo.DamageType = (
+	DamageInfo.DamageType.ARCANE
+)
+
+## Spell responsible for creating this projectile.
+var ability_id: StringName = &"arcane_bolt"
+
+## Whether the projectile is permitted to damage its caster.
+var allow_self_damage: bool = false
 
 # ============================================================
 # INITIALISATION
 # ============================================================
+## Configures the projectile using the casting character
+## and the resolved properties of a spell effect.
+func configure_spell(
+	spell_caster: CharacterBody3D,
+	cast_direction: Vector3,
+	resolved_damage: int,
+	resolved_damage_type: DamageInfo.DamageType,
+	spell_id: StringName,
+	self_damage_allowed: bool
+) -> void:
+	caster = spell_caster
+	direction = cast_direction
+	damage = resolved_damage
+	damage_type = resolved_damage_type
+	ability_id = spell_id
+	allow_self_damage = self_damage_allowed
 
-## Records the caster's position and prevents the projectile
-## from colliding with the character that created it.
+## Records the original casting position and configures
+## whether the projectile can collide with its caster.
 func _ready() -> void:
 	if is_instance_valid(caster):
 		attack_origin = caster.global_position
-		shape_cast.add_exception(caster)
+
+		if not allow_self_damage:
+			shape_cast.add_exception(caster)
 	else:
 		attack_origin = global_position
 
@@ -105,7 +133,7 @@ func apply_impact_damage(collider: Object) -> void:
 
 	var info = DamageInfo.new(
 		damage,
-		DamageInfo.DamageType.ARCANE
+		damage_type
 	)
 
 	info.source = self
@@ -113,8 +141,8 @@ func apply_impact_damage(collider: Object) -> void:
 	if is_instance_valid(caster):
 		info.instigator = caster
 
-	info.ability_id = &"arcane_bolt"
-	info.allow_self_damage = false
+	info.ability_id = ability_id
+	info.allow_self_damage = allow_self_damage
 	info.attack_origin = attack_origin
 	info.has_attack_origin = true
 

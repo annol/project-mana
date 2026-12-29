@@ -26,10 +26,9 @@ signal died
 
 @export_group("Spell Casting")
 
-## Scene instantiated when the player successfully casts a spell.
-@export var projectile_scene: PackedScene
-## Projectile spawn height above the player in metres.
-@export var cast_height: float = 1.2
+## Currently selected spell.
+## Will later be managed by the character's active spell slots.
+@export var active_spell: SpellDefinition
 
 @export_group("Vitals")
 
@@ -41,21 +40,6 @@ signal died
 @export var mana_regeneration: float = 0.5
 ## Delay before natural regeneration resumes after mana consumption.
 @export var mana_regeneration_delay: float = 3.0
-
-@export_group("Spell Costs")
-
-## Mana normally consumed per successful spell cast.
-@export var spell_mana_cost: float = 10.0
-
-## Minimum time in seconds between successful casts.
-@export var spell_cooldown: float = 0.35
-
-## Whether the spell can be cast without its full mana cost.
-@export var spell_is_innate: bool = true
-
-## Minimum mana reserves required to cast this spell.
-@export_range(0.0, 1000.0, 0.1, "or_greater")
-var spell_minimum_mana: float = 0.0
 
 # ============================================================
 # NODE REFERENCES
@@ -76,6 +60,13 @@ var spell_minimum_mana: float = 0.0
 	get_node_or_null("MagicalVitalityComponent")
 	as MagicalVitalityComponent
 )
+
+## Reusable spell casting and cooldown management component.
+@onready var spell_casting_component: SpellCastingComponent = (
+	get_node_or_null("SpellCastingComponent")
+	as SpellCastingComponent
+)
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -88,8 +79,6 @@ var mana: float:
 			return mana_component.current_mana
 
 		return max_mana
-
-var spell_timer: float = 0.0
 
 ## Compatibility accessor used by the HUD.
 ## Health state is owned by the health component.
@@ -118,7 +107,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	mana_component.update_regeneration(delta)
-	spell_timer = maxf(spell_timer - delta, 0.0)
+	spell_casting_component.update_cooldowns(delta)
 
 	# Apply gravity while airborne.
 	if not is_on_floor():
@@ -171,44 +160,41 @@ func _physics_process(delta: float) -> void:
 # SPELL CASTING
 # ============================================================
 
-## Determines whether the player has sufficient mana
-## to cast the configured spell.
-## Innate spells do not require their full mana cost.
+## Determines whether the currently selected spell
+## is available for casting.
 func can_cast_spell() -> bool:
 	if not components_ready or is_dead:
 		return false
 
-	if mana_component.current_mana < spell_minimum_mana:
-		return false
+	return spell_casting_component.can_cast_spell(active_spell)
 
-	if spell_is_innate:
-		return true
 
-	return mana_component.can_spend(spell_mana_cost)
-
-## Validates resources and aim, spawns the projectile and consumes mana.
+## Resolves cursor-directed aiming and delegates spell
+## execution to the reusable casting component.
 func cast_spell() -> void:
-	if is_dead:
-		return
-
-	if projectile_scene == null:
-		return
-
 	if not can_cast_spell():
 		return
 
-	if spell_timer > 0.0:
+	var effect = active_spell.effect as ProjectileSpellEffect
+
+	if not is_instance_valid(effect):
 		return
 
 	var camera = get_viewport().get_camera_3d()
+
+	if not is_instance_valid(camera):
+		return
+
 	var mouse = get_viewport().get_mouse_position()
 
 	var origin = camera.project_ray_origin(mouse)
 	var ray_direction = camera.project_ray_normal(mouse)
 
-	var spawn_position = global_position + Vector3.UP * cast_height
-	var plane = Plane(Vector3.UP, spawn_position.y)
+	var spawn_position = (
+		global_position + Vector3.UP * effect.cast_height
+	)
 
+	var plane = Plane(Vector3.UP, spawn_position.y)
 	var target = plane.intersects_ray(origin, ray_direction)
 
 	if target == null:
@@ -222,43 +208,12 @@ func cast_spell() -> void:
 
 	direction = direction.normalized()
 
-	# Capture magical vitality before consuming mana.
-	var spell_strength: float = (
-		magical_vitality_component.get_spell_strength(
-			mana_component.get_mana_ratio()
-		)
-	)
-
-	# Consume mana only after validating the casting direction.
-	if spell_is_innate:
-		# Innate spells consume whatever mana is available.
-		mana_component.drain_mana(spell_mana_cost)
-	else:
-		# Restricted spells require their full mana cost.
-		if not mana_component.spend_mana(spell_mana_cost):
-			return
-
-	var projectile = projectile_scene.instantiate()
-
-	projectile.direction = direction
-	projectile.caster = self
-	
-	# Scale projectile damage according to magical vitality.
-	projectile.damage = maxi(
-		0,
-		roundi(float(projectile.damage) * spell_strength)
-	)
-
-	get_tree().current_scene.add_child(projectile)
-	projectile.global_position = spawn_position
-
-	look_at(global_position + direction, Vector3.UP)
-
-	spell_timer = spell_cooldown
-
-	# Successful spell casting interrupts natural mana recovery,
-	# even when an innate spell consumes no mana.
-	mana_component.restart_regeneration_delay()
+	# Face the casting direction only after a successful cast.
+	if spell_casting_component.try_cast_spell(
+		active_spell,
+		direction
+	):
+		look_at(global_position + direction, Vector3.UP)
 
 # ============================================================
 # INITIALISATION
@@ -275,7 +230,8 @@ func _ready() -> void:
 		{
 			"HealthComponent": health_component,
 			"ManaComponent": mana_component,
-			"MagicalVitalityComponent": magical_vitality_component
+			"MagicalVitalityComponent": magical_vitality_component,
+			"SpellCastingComponent": spell_casting_component
 		}
 	)
 
@@ -302,6 +258,13 @@ func _ready() -> void:
 		max_mana,
 		mana_regeneration,
 		mana_regeneration_delay
+	)
+
+	# Initialise reusable spell casting.
+	spell_casting_component.initialise(
+		health_component,
+		mana_component,
+		magical_vitality_component
 	)
 
 # ============================================================
