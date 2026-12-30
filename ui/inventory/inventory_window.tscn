@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://d3bx2xisirqvg"]
+
+[ext_resource type="Script" uid="uid://djexnvbg28keq" path="res://ui/inventory/inventory_window.gd" id="1_q8jrc"]
+
+[node name="InventoryWindow" type="CenterContainer" unique_id=673864508]
+custom_minimum_size = Vector2(620, 420)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_q8jrc")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1864906602]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1890651758]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Panel/Margin" unique_id=772507406]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/Content" unique_id=1187056307]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Margin/Content/Header" unique_id=1751600634]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Inventory"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/Content/Header" unique_id=464594560]
+layout_mode = 2
+text = "Close"
+
+[node name="CapacityLabel" type="Label" parent="Panel/Margin/Content" unique_id=1209227390]
+layout_mode = 2
+text = "Occupied slots: 0/24"
+
+[node name="ItemList" type="ItemList" parent="Panel/Margin/Content" unique_id=1424440242]
+custom_minimum_size = Vector2(560, 250)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Description" type="Label" parent="Panel/Margin/Content" unique_id=1026678769]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+text = "Select an item to view its description."
+autowrap_mode = 3

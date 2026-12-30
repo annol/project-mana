@@ -128,6 +128,13 @@ var active_spell: SpellDefinition:
 
 		return spell_slots_component.get_selected_spell()
 
+## Whether gameplay controls are blocked by an open interface.
+var gameplay_input_blocked: bool = false
+
+## Prevents mouse input from reaching gameplay immediately
+## after an interface has been closed.
+var _waiting_for_mouse_release: bool = false
+
 # ============================================================
 # PHYSICS AND MOVEMENT
 # ============================================================
@@ -149,6 +156,20 @@ func _physics_process(delta: float) -> void:
 	# Reset horizontal movement.
 	velocity.x = 0.0
 	velocity.z = 0.0
+
+	# Continue physics while blocking gameplay controls.
+	if gameplay_input_blocked:
+		move_and_slide()
+		return
+
+	# Prevent closing a UI window from triggering a spell.
+	if _waiting_for_mouse_release:
+		if not Input.is_action_pressed("cast_spell") \
+		and not Input.is_action_pressed("move"):
+			_waiting_for_mouse_release = false
+
+		move_and_slide()
+		return
 
 	if Input.is_action_pressed("move"):
 		var camera = get_viewport().get_camera_3d()
@@ -187,11 +208,20 @@ func _physics_process(delta: float) -> void:
 
 	handle_interaction_input()
 	handle_spell_input()
-
-	if Input.is_action_just_pressed("toggle_inventory"):
-		print_inventory()
-
 	move_and_slide()
+
+# ============================================================
+# INTERFACE INPUT
+# ============================================================
+
+## Enables or disables gameplay input while an
+## interactive interface is displayed.
+func set_gameplay_input_blocked(blocked: bool) -> void:
+	if gameplay_input_blocked and not blocked:
+		_waiting_for_mouse_release = true
+
+	gameplay_input_blocked = blocked
+
 # ============================================================
 # WORLD INTERACTION
 # ============================================================

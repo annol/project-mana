@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://duiamyxureptj" path="res://systems/debug/debug_performance.gd" id="2_64ctp"]
 [ext_resource type="Script" uid="uid://cctkru0uiqqtj" path="res://ui/spells/spell_bar.gd" id="3_w75iv"]
 [ext_resource type="PackedScene" uid="uid://d3k64604elap8" path="res://ui/spells/spell_slot.tscn" id="4_imuuq"]
+[ext_resource type="PackedScene" uid="uid://d3bx2xisirqvg" path="res://ui/inventory/inventory_window.tscn" id="5_imuuq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ioo17"]
 bg_color = Color(0.20392157, 0.10980392, 0.13725491, 1)
@@ -101,7 +102,9 @@ label_settings = SubResource("LabelSettings_w3mhk")
 
 [node name="Movement" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=1354560159]
 layout_mode = 2
-text = "Hold RMB — Move Player"
+text = "Hold RMB — Move Player
+E — Collect nearby item
+I — Open inventory"
 label_settings = SubResource("LabelSettings_y6m5f")
 
 [node name="Spellcasting" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=613135196]
@@ -174,3 +177,5 @@ spell_slot_scene = ExtResource("4_imuuq")
 [node name="Slots" type="HBoxContainer" parent="SpellBar" unique_id=1354566957]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="InventoryWindow" parent="." unique_id=673864508 instance=ExtResource("5_imuuq")]
