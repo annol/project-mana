@@ -18,6 +18,8 @@ signal spell_learned(spell_id: StringName)
 ## Emitted when the spellbook's contents change.
 signal spellbook_changed
 
+## Emitted when a previously unknown spell is discovered.
+signal spell_discovered(spell_id: StringName)
 
 # ============================================================
 # CONFIGURATION
@@ -53,6 +55,47 @@ func initialise() -> void:
 # SPELL ACQUISITION
 # ============================================================
 
+## Records an existing spell and discovers every command
+## contained within its recipe.
+##
+## Discovery does not automatically grant command
+## knowledge or satisfy magical eligibility requirements.
+##
+## Returns true if a new spell or command is discovered.
+func discover_spell(
+	spell: SpellDefinition,
+	knowledge: CommandKnowledgeComponent
+) -> bool:
+	if not is_instance_valid(spell):
+		return false
+
+	if not spell.is_configuration_valid():
+		return false
+
+	if not is_instance_valid(spell.recipe):
+		return false
+
+	if not is_instance_valid(knowledge):
+		return false
+
+	# Prevent conflicting definitions using the same spell ID.
+	if knows_spell(spell.spell_id):
+		if get_spell_definition(spell.spell_id) != spell:
+			return false
+
+	var changed: bool = false
+
+	# Record every command, preserving existing knowledge.
+	for command in spell.recipe.commands:
+		if knowledge.discover_command(command):
+			changed = true
+
+	# Record the spell independently of its eligibility.
+	if learn_spell(spell):
+		changed = true
+
+	return changed
+
 ## Teaches a valid spell that the character does not
 ## already know.
 ## Returns true when a new spell is learned.
@@ -70,6 +113,7 @@ func learn_spell(spell: SpellDefinition) -> bool:
 
 	_learned_spells[spell.spell_id] = learned_spell
 
+	spell_discovered.emit(spell.spell_id)
 	spell_learned.emit(spell.spell_id)
 	spellbook_changed.emit()
 
@@ -116,3 +160,32 @@ func get_learned_spells() -> Array[LearnedSpell]:
 ## Returns the total number of learned spells.
 func get_spell_count() -> int:
 	return _learned_spells.size()
+
+## Determines whether a spell has been recorded in
+## the character's Grimoire.
+func has_discovered_spell(spell_id: StringName) -> bool:
+	return knows_spell(spell_id)
+
+
+## Returns all discovered spells, including those
+## with unmet magical requirements.
+func get_discovered_spells() -> Array[LearnedSpell]:
+	return get_learned_spells()
+
+
+## Determines whether a discovered spell satisfies
+## the character's magical requirements.
+##
+## Does not evaluate mana availability or cooldowns.
+func is_spell_eligible(
+	spell_id: StringName,
+	knowledge: CommandKnowledgeComponent,
+	attunement: AttunementComponent
+) -> bool:
+	var spell := get_spell_definition(spell_id)
+
+	return SpellEligibility.is_spell_eligible(
+		spell,
+		knowledge,
+		attunement
+	)

@@ -36,6 +36,29 @@ var _discovered_commands: Dictionary[StringName, DiscoveredCommand] = {}
 # ============================================================
 # DISCOVERY
 # ============================================================
+## Records an encountered command without granting
+## knowledge or consuming a knowledge source.
+##
+## Used when a command is encountered within an existing
+## spell recipe or introduced through magical lore.
+func discover_command(command: CommandDefinition) -> bool:
+	if not is_instance_valid(command):
+		return false
+
+	if not command.is_configuration_valid():
+		return false
+
+	if has_discovered_command(command.command_id):
+		return false
+
+	_discovered_commands[command.command_id] = (
+		DiscoveredCommand.new(command)
+	)
+
+	command_discovered.emit(command.command_id)
+	knowledge_changed.emit()
+
+	return true
 
 ## Records a command discovery and its associated knowledge.
 ##
