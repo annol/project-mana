@@ -13,6 +13,8 @@
 [ext_resource type="Script" uid="uid://bfknqecp10m3v" path="res://components/spellbook/spellbook_component.gd" id="11_a1qjk"]
 [ext_resource type="Script" uid="uid://cti715key0nmk" path="res://combat/spells/definitions/spell_definition.gd" id="12_j3ovn"]
 [ext_resource type="Script" uid="uid://cbcv5xv2jphi4" path="res://components/spell_slots/spell_slots_component.gd" id="13_j3ovn"]
+[ext_resource type="Script" uid="uid://d1q8k0jddxoce" path="res://components/command_knowledge/command_knowledge_component.gd" id="14_gx6sm"]
+[ext_resource type="Script" uid="uid://db5ac75ct3bok" path="res://components/attunement/attunement_component.gd" id="15_yqrof"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
 radius = 0.4
@@ -95,3 +97,9 @@ starting_spells = Array[ExtResource("12_j3ovn")]([null, ExtResource("2_wvtmh")])
 [node name="SpellSlotsComponent" type="Node" parent="." unique_id=2043466265]
 script = ExtResource("13_j3ovn")
 starting_spell_ids = Array[StringName]([&"arcane_bolt"])
+
+[node name="CommandKnowledgeComponent" type="Node" parent="." unique_id=192544507]
+script = ExtResource("14_gx6sm")
+
+[node name="AttunementComponent" type="Node" parent="." unique_id=1871346722]
+script = ExtResource("15_yqrof")

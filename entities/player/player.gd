@@ -73,6 +73,19 @@ signal died
 	as SpellSlotsComponent
 )
 
+## Manages the player's discovered arcane commands,
+## theoretical knowledge and command progression.
+@onready var command_knowledge_component: CommandKnowledgeComponent = (
+	get_node_or_null("CommandKnowledgeComponent")
+	as CommandKnowledgeComponent
+)
+
+## Manages the player's capacity to wield advanced magic.
+@onready var attunement_component: AttunementComponent = (
+	get_node_or_null("AttunementComponent")
+	as AttunementComponent
+)
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -168,6 +181,23 @@ func _physics_process(delta: float) -> void:
 	handle_spell_input()
 	move_and_slide()
 
+# ============================================================
+# MAGICAL PROGRESSION
+# ============================================================
+
+## Evaluates whether the player satisfies the magical
+## requirements of a particular spell.
+##
+## This does not evaluate mana, cooldowns or whether
+## the spell has been discovered by the player.
+func get_magical_eligibility(
+	spell: SpellDefinition
+) -> SpellEligibility.Status:
+	return SpellEligibility.evaluate_spell(
+		spell,
+		command_knowledge_component,
+		attunement_component
+	)
 
 # ============================================================
 # SPELL CASTING
@@ -316,7 +346,9 @@ func _ready() -> void:
 			"MagicalVitalityComponent": magical_vitality_component,
 			"SpellCastingComponent": spell_casting_component,
 			"SpellbookComponent": spellbook_component,
-			"SpellSlotsComponent": spell_slots_component
+			"SpellSlotsComponent": spell_slots_component,
+			"CommandKnowledgeComponent": command_knowledge_component,
+			"AttunementComponent": attunement_component
 		}
 	)
 
