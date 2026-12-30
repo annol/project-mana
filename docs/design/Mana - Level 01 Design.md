@@ -29,29 +29,29 @@ Top-down connectivity sketch; not to scale.
 
 ```text
 [Starting Chamber]
-         |
-    [Outer Hall]
+		 |
+	[Outer Hall]
   Arcane Bolt scroll
-         |
+		 |
  [Central Atrium]--------[Guard Room]----[Ritual Room]---[Hidden Vault]
    Pillars/cover                              |
-         |                              [Rear Passage]
-         |                                    |
-         +--------[Archives]-----------[Collapsed Wing]
-         |
+		 |                              [Rear Passage]
+		 |                                    |
+		 +--------[Archives]-----------[Collapsed Wing]
+		 |
    == LOCKED GATE ==
-         |
+		 |
  [Heal command lore]
-         |
+		 |
 [Chamber of Awakening]
-     Acquire Mend
-         |
+	 Acquire Mend
+		 |
   [Inner Sanctum]
    Final encounter
-         |
+		 |
  [Ascending Passage]
-         |
-         v
+		 |
+		 v
  LEVEL 2: OUTSIDE WORLD
 ```
 

@@ -86,4 +86,3 @@ The gem acts as a spatial reference for the caster. The proposed command pairing
 **Initial** — part of the previously discussed starter vocabulary, with exact wording still provisional.  
 **Proposed** — candidate for future approval or refinement.  
 **Forbidden** — proposed dangerous knowledge, not a guarantee of successful casting.
-
