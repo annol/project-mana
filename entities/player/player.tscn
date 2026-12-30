@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://cbcv5xv2jphi4" path="res://components/spell_slots/spell_slots_component.gd" id="13_j3ovn"]
 [ext_resource type="Script" uid="uid://d1q8k0jddxoce" path="res://components/command_knowledge/command_knowledge_component.gd" id="14_gx6sm"]
 [ext_resource type="Script" uid="uid://db5ac75ct3bok" path="res://components/attunement/attunement_component.gd" id="15_yqrof"]
+[ext_resource type="Script" uid="uid://boeb5aie2hhqx" path="res://components/inventory/inventory_component.gd" id="16_yqrof"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
 radius = 0.4
@@ -103,3 +104,6 @@ script = ExtResource("14_gx6sm")
 
 [node name="AttunementComponent" type="Node" parent="." unique_id=1871346722]
 script = ExtResource("15_yqrof")
+
+[node name="InventoryComponent" type="Node" parent="." unique_id=1660016525]
+script = ExtResource("16_yqrof")

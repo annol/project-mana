@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://4fk5lvvj0opn"]
+
+[ext_resource type="Script" uid="uid://b2iqyytvai1yq" path="res://systems/visibility/visibility_object.gd" id="1_msikj"]
+[ext_resource type="Script" uid="uid://8n0uc8ihq0ln" path="res://items/world/world_pickup.gd" id="1_p0eny"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8kk1g"]
+albedo_color = Color(0.84313726, 0.7372549, 0.5137255, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_p0eny"]
+material = SubResource("StandardMaterial3D_8kk1g")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.45
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_msikj"]
+radius = 1.25
+
+[node name="WorldPickup" type="Area3D" unique_id=833211809]
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_p0eny")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=777719535]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("CylinderMesh_p0eny")
+script = ExtResource("1_msikj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=638261793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("SphereShape3D_msikj")

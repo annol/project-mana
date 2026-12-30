@@ -86,6 +86,12 @@ signal died
 	as AttunementComponent
 )
 
+## Manages the player's owned items and inventory capacity.
+@onready var inventory_component: InventoryComponent = (
+	get_node_or_null("InventoryComponent")
+	as InventoryComponent
+)
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -178,8 +184,76 @@ func _physics_process(delta: float) -> void:
 
 				# Turn the character towards movement.
 				look_at(global_position + movement, Vector3.UP)
+
+	handle_interaction_input()
 	handle_spell_input()
+
+	if Input.is_action_just_pressed("toggle_inventory"):
+		print_inventory()
+
 	move_and_slide()
+# ============================================================
+# WORLD INTERACTION
+# ============================================================
+
+## Handles interaction with nearby collectible objects.
+func handle_interaction_input() -> void:
+	if not components_ready or is_dead:
+		return
+
+	if not Input.is_action_just_pressed("interact"):
+		return
+
+	var pickup := find_nearest_pickup()
+
+	if is_instance_valid(pickup):
+		pickup.try_collect(self)
+
+
+## Finds the closest reachable pickup.
+func find_nearest_pickup() -> WorldPickup:
+	var nearest_pickup: WorldPickup = null
+	var nearest_distance: float = INF
+
+	for node in get_tree().get_nodes_in_group("world_pickups"):
+		var pickup := node as WorldPickup
+
+		if not is_instance_valid(pickup):
+			continue
+
+		if not pickup.is_in_reach(self):
+			continue
+
+		var distance := global_position.distance_squared_to(
+			pickup.global_position
+		)
+
+		if distance < nearest_distance:
+			nearest_pickup = pickup
+			nearest_distance = distance
+
+	return nearest_pickup
+
+## Temporarily displays the player's inventory contents
+## in the Output panel for development testing.
+func print_inventory() -> void:
+	print("\n=== Player Inventory ===")
+
+	print(
+		"Occupied slots: ",
+		inventory_component.get_entry_count(),
+		"/",
+		inventory_component.slot_capacity
+	)
+
+	for entry in inventory_component.get_entries():
+		print(
+			"[", entry.entry_id, "] ",
+			entry.definition.display_name,
+			" x", entry.quantity
+		)
+
+	print("========================\n")
 
 # ============================================================
 # MAGICAL PROGRESSION
@@ -348,7 +422,8 @@ func _ready() -> void:
 			"SpellbookComponent": spellbook_component,
 			"SpellSlotsComponent": spell_slots_component,
 			"CommandKnowledgeComponent": command_knowledge_component,
-			"AttunementComponent": attunement_component
+			"AttunementComponent": attunement_component,
+			"InventoryComponent": inventory_component
 		}
 	)
 
