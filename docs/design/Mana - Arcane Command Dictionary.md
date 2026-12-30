@@ -39,6 +39,9 @@ The vocabulary is inspired by Latin, but is a fictional arcane language. Command
 | Purgo | I cleanse | Restoration | Removes compatible harmful effects | Proposed |
 | Reditus | Return | Spatial | Establishes a spatial anchor for rapid return teleportation | Proposed |
 | Exanima | Life-severing (fictional usage) | Forbidden | Attempts to sever a living target's vital energy | Proposed; forbidden |
+| Apotheosis | Divine Ascention | Ancient | Amplifies the effects of mana to a god-like state, elevating any other command that follows to it's strongest | Proposed |
+| Invulnerabilis | Invulnerabilitiy | Ancient | Deflects all attacks and negative effects from any who casts it for a period of time | Proposed
+| Lucivia | Guiding Light | Arcane | Shows a light path to help the caster find their way | Proposed |
 
 ## 3. Modifiers — how an effect is altered (proposed)
 
@@ -49,6 +52,9 @@ The vocabulary is inspired by Latin, but is a fictional arcane language. Command
 | Durans | Enduring | Extends duration |
 | Multiplex | Multiple | Produces additional manifestations |
 | Certa | Certain (working gloss) | Improves tracking or accuracy |
+| Perpetuus | Permenance | Binds a related command to a target permenantly |
+| Aeternitas | Eternity | Spell effects last forever. Example; when spell bound to Lux it will never extinguish |
+| Continuus | Continuous | Spells are continous while mana is available. Example; when spell bound to Ignis will produce a stream of fire until mana is depleted |
 
 Modifiers are not required for the initial spell system. Their exact behaviour, stacking and compatibility remain undecided.
 
@@ -65,6 +71,8 @@ Modifiers are not required for the initial spell system. Their exact behaviour, 
 | Frost Wall | Murus Gelu | Barrier formed from ice | Proposed |
 | Mana Shield | Ego Protego | Personal protection | Proposed |
 | Forbidden Touch | Tactus Exanima | Potentially lethal vital-energy disruption | Proposed; balance and restrictions undecided |
+| Invincibility | Ego Apotheosis | Elevates the caster to master of mana. All spell binds and casts are at full level | Proposed for game plus |
+| Invulnerability | Ego Invulnerabilis | Prevents the caster from being wounded | Proposed |
 
 ### Arcane Anchor — design note
 
