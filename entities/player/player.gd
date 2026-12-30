@@ -24,12 +24,6 @@ signal died
 ## Minimum cursor-target distance required for movement.
 @export var stop_distance: float = 0.15
 
-@export_group("Spell Casting")
-
-## Currently selected spell.
-## Will later be managed by the character's active spell slots.
-@export var active_spell: SpellDefinition
-
 @export_group("Vitals")
 
 ## Maximum player health.
@@ -67,6 +61,18 @@ signal died
 	as SpellCastingComponent
 )
 
+## Character-specific collection of learned spells.
+@onready var spellbook_component: SpellbookComponent = (
+	get_node_or_null("SpellbookComponent")
+	as SpellbookComponent
+)
+
+## Manages the player's active spell assignments.
+@onready var spell_slots_component: SpellSlotsComponent = (
+	get_node_or_null("SpellSlotsComponent")
+	as SpellSlotsComponent
+)
+
 # ============================================================
 # RUNTIME STATE
 # ============================================================
@@ -94,6 +100,14 @@ var is_dead: bool = false
 
 ## Whether all required character components are valid.
 var components_ready: bool = false
+
+## Returns the spell assigned to the currently selected slot.
+var active_spell: SpellDefinition:
+	get:
+		if not is_instance_valid(spell_slots_component):
+			return null
+
+		return spell_slots_component.get_selected_spell()
 
 # ============================================================
 # PHYSICS AND MOVEMENT
@@ -151,8 +165,7 @@ func _physics_process(delta: float) -> void:
 
 				# Turn the character towards movement.
 				look_at(global_position + movement, Vector3.UP)
-	if Input.is_action_just_pressed("cast_spell"):
-		cast_spell()
+	handle_spell_input()
 	move_and_slide()
 
 
@@ -160,22 +173,47 @@ func _physics_process(delta: float) -> void:
 # SPELL CASTING
 # ============================================================
 
-## Determines whether the currently selected spell
-## is available for casting.
+## Determines whether the selected spell has been learned
+## and satisfies the casting component's requirements.
 func can_cast_spell() -> bool:
 	if not components_ready or is_dead:
 		return false
 
+	if not is_instance_valid(active_spell):
+		return false
+
+	# The active spell must correspond to a learned definition.
+	if spellbook_component.get_spell_definition(
+		active_spell.spell_id
+	) != active_spell:
+		return false
+
 	return spell_casting_component.can_cast_spell(active_spell)
 
-
-## Resolves cursor-directed aiming and delegates spell
-## execution to the reusable casting component.
+## Casts the spell assigned to the currently selected slot.
 func cast_spell() -> void:
-	if not can_cast_spell():
+	cast_spell_definition(active_spell)
+
+
+## Resolves cursor-directed aiming and casts a specified
+## learned spell without changing the selected slot.
+func cast_spell_definition(spell: SpellDefinition) -> void:
+	if not components_ready or is_dead:
 		return
 
-	var effect = active_spell.effect as ProjectileSpellEffect
+	if not is_instance_valid(spell):
+		return
+
+	# Ensure the spell belongs to the character's spellbook.
+	if spellbook_component.get_spell_definition(
+		spell.spell_id
+	) != spell:
+		return
+
+	if not spell_casting_component.can_cast_spell(spell):
+		return
+
+	var effect = spell.effect as ProjectileSpellEffect
 
 	if not is_instance_valid(effect):
 		return
@@ -208,13 +246,58 @@ func cast_spell() -> void:
 
 	direction = direction.normalized()
 
-	# Face the casting direction only after a successful cast.
 	if spell_casting_component.try_cast_spell(
-		active_spell,
+		spell,
 		direction
 	):
 		look_at(global_position + direction, Vector3.UP)
 
+## Handles spell selection and immediate quick casting.
+## Quick casting does not change the selected spell slot.
+func handle_spell_input() -> void:
+	if not components_ready or is_dead:
+		return
+
+	# Process quick casting before normal slot selection.
+	for slot_index in range(
+		spell_slots_component.get_slot_count()
+	):
+		var action = StringName(
+			"quick_cast_%d" % (slot_index + 1)
+		)
+
+		if not InputMap.has_action(action):
+			continue
+
+		if Input.is_action_just_pressed(action, true):
+			var spell = spell_slots_component.get_spell(
+				slot_index
+			)
+
+			if is_instance_valid(spell):
+				cast_spell_definition(spell)
+
+			return
+
+	# Select a slot without casting it.
+	for slot_index in range(
+		spell_slots_component.get_slot_count()
+	):
+		var action = StringName(
+			"select_spell_%d" % (slot_index + 1)
+		)
+
+		if not InputMap.has_action(action):
+			continue
+
+		if Input.is_action_just_pressed(action, true):
+			spell_slots_component.select_slot(slot_index)
+			break
+
+	# Cast the currently selected spell.
+	if Input.is_action_just_pressed("cast_spell"):
+		cast_spell()
+		
 # ============================================================
 # INITIALISATION
 # ============================================================
@@ -231,7 +314,9 @@ func _ready() -> void:
 			"HealthComponent": health_component,
 			"ManaComponent": mana_component,
 			"MagicalVitalityComponent": magical_vitality_component,
-			"SpellCastingComponent": spell_casting_component
+			"SpellCastingComponent": spell_casting_component,
+			"SpellbookComponent": spellbook_component,
+			"SpellSlotsComponent": spell_slots_component
 		}
 	)
 
@@ -267,6 +352,11 @@ func _ready() -> void:
 		magical_vitality_component
 	)
 
+	# Teach the player's starting spells.
+	spellbook_component.initialise()
+
+	# Configure slots after learning the starting spells.
+	spell_slots_component.initialise(spellbook_component)
 # ============================================================
 # HEALTH AND DEATH
 # ============================================================

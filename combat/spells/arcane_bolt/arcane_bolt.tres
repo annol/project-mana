@@ -7,7 +7,6 @@
 [sub_resource type="Resource" id="Resource_vnp0l"]
 script = ExtResource("2_upblc")
 projectile_scene = ExtResource("1_u8n6u")
-base_damage = 50
 metadata/_custom_type_script = "uid://badxo2sedxigg"
 
 [resource]

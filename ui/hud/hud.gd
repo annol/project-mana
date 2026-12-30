@@ -5,9 +5,19 @@ extends CanvasLayer
 @onready var health_bar: ProgressBar = $Vitals/HealthBar
 @onready var mana_bar: ProgressBar = $Vitals/ManaBar
 @onready var controls_panel: PanelContainer = $ControlsPanel
+@onready var spell_bar = $SpellBar
 
 func _ready() -> void:
 	controls_panel.show()
+
+	spell_bar.player = player
+
+	# Move the controls panel above the spell bar.
+	controls_panel.offset_top -= 110.0
+	controls_panel.offset_bottom -= 110.0
+
+	$ControlsHint.offset_top -= 110.0
+	$ControlsHint.offset_bottom -= 110.0
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player):

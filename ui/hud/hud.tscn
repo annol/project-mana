@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bu3cyou3mwd01" path="res://ui/hud/hud.gd" id="1_37p78"]
 [ext_resource type="Script" uid="uid://duiamyxureptj" path="res://systems/debug/debug_performance.gd" id="2_64ctp"]
+[ext_resource type="Script" uid="uid://cctkru0uiqqtj" path="res://ui/spells/spell_bar.gd" id="3_w75iv"]
+[ext_resource type="PackedScene" uid="uid://d3k64604elap8" path="res://ui/spells/spell_slot.tscn" id="4_imuuq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ioo17"]
 bg_color = Color(0.20392157, 0.10980392, 0.13725491, 1)
@@ -73,9 +75,9 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -233.0
+offset_top = -365.0
 offset_right = 456.0
-offset_bottom = -45.0
+offset_bottom = -102.0
 grow_vertical = 0
 mouse_filter = 2
 
@@ -99,19 +101,22 @@ label_settings = SubResource("LabelSettings_w3mhk")
 
 [node name="Movement" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=1354560159]
 layout_mode = 2
-text = "Hold LMB — Move"
+text = "Hold RMB — Move Player"
 label_settings = SubResource("LabelSettings_y6m5f")
 
 [node name="Spellcasting" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=613135196]
 layout_mode = 2
-text = "RMB — Cast Arcane Bolt"
+text = "LMB — Cast selected spell
+1–5 — Select spell
+Shift + 1–5 — Quick cast"
 label_settings = SubResource("LabelSettings_kuvji")
 
 [node name="CombatTip" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=628343063]
 layout_mode = 2
 text = "Spells cast in the direction of the cursor and consume energy
 Energy recharges afer a few seconds
-Move away when enemies turn red to avoid taking damage"
+Move away when enemies turn red to avoid taking damage
+Stand next to Mana crystals to recharge"
 label_settings = SubResource("LabelSettings_qyxql")
 
 [node name="ControlsHint" type="Label" parent="." unique_id=752374473]
@@ -119,9 +124,9 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 22.0
-offset_top = -288.0
+offset_top = -60.0
 offset_right = 134.0
-offset_bottom = -245.0
+offset_bottom = -17.0
 grow_vertical = 0
 text = "H — Show help
 F3 - Show Debug"
@@ -158,3 +163,14 @@ Draw calls: 84
 Rendered objects: 126
 Visible cells: 1842
 Explored cells: 4093"
+
+[node name="SpellBar" type="CenterContainer" parent="." unique_id=1278729504]
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("3_w75iv")
+spell_slot_scene = ExtResource("4_imuuq")
+
+[node name="Slots" type="HBoxContainer" parent="SpellBar" unique_id=1354566957]
+layout_mode = 2
+mouse_filter = 2

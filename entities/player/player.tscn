@@ -10,6 +10,9 @@
 [ext_resource type="Script" uid="uid://db0boxkcg6t5j" path="res://components/factions/faction_component.gd" id="8_bectd"]
 [ext_resource type="Resource" uid="uid://bjqdantjdpaxc" path="res://systems/factions/definitions/player.tres" id="9_wvtmh"]
 [ext_resource type="Script" uid="uid://bsvxtomu7nlut" path="res://components/spell_casting/spell_casting_component.gd" id="10_wvtmh"]
+[ext_resource type="Script" uid="uid://bfknqecp10m3v" path="res://components/spellbook/spellbook_component.gd" id="11_a1qjk"]
+[ext_resource type="Script" uid="uid://cti715key0nmk" path="res://combat/spells/definitions/spell_definition.gd" id="12_j3ovn"]
+[ext_resource type="Script" uid="uid://cbcv5xv2jphi4" path="res://components/spell_slots/spell_slots_component.gd" id="13_j3ovn"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_w3mhk"]
 radius = 0.4
@@ -48,7 +51,6 @@ rings = 4
 [node name="Player" type="CharacterBody3D" unique_id=1512077759]
 script = ExtResource("1_4flbx")
 move_speed = 8.0
-active_spell = ExtResource("2_wvtmh")
 
 [node name="CharacterMesh" type="MeshInstance3D" parent="." unique_id=2140700829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -85,3 +87,11 @@ faction = ExtResource("9_wvtmh")
 
 [node name="SpellCastingComponent" type="Node" parent="." unique_id=1582479145]
 script = ExtResource("10_wvtmh")
+
+[node name="SpellbookComponent" type="Node" parent="." unique_id=708190631]
+script = ExtResource("11_a1qjk")
+starting_spells = Array[ExtResource("12_j3ovn")]([null, ExtResource("2_wvtmh")])
+
+[node name="SpellSlotsComponent" type="Node" parent="." unique_id=2043466265]
+script = ExtResource("13_j3ovn")
+starting_spell_ids = Array[StringName]([&"arcane_bolt"])
