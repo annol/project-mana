@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CommandDefinition" format=3 uid="uid://khur4wsl2sdi"]
+
+[ext_resource type="Script" uid="uid://dvr4sg6fjkrqg" path="res://combat/spells/commands/command_definition.gd" id="1_t325s"]
+
+[resource]
+script = ExtResource("1_t325s")
+command_id = &"ignis"
+display_name = "Ignis"
+gloss = "Fire"
+description = "Manifests mana as elemental fire."
+discipline = &"elemental"
+minimum_knowledge = 5
+minimum_attunement = 15
+metadata/_custom_type_script = "uid://dvr4sg6fjkrqg"

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CommandDefinition" format=3 uid="uid://cu6e01274ubxg"]
+
+[ext_resource type="Script" uid="uid://dvr4sg6fjkrqg" path="res://combat/spells/commands/command_definition.gd" id="1_edngy"]
+
+[resource]
+script = ExtResource("1_edngy")
+minimum_knowledge = 250
+minimum_attunement = 1000
+metadata/_custom_type_script = "uid://dvr4sg6fjkrqg"

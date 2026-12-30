@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CommandDefinition" format=3 uid="uid://bhbrlh8c3v726"]
+
+[ext_resource type="Script" uid="uid://dvr4sg6fjkrqg" path="res://combat/spells/commands/command_definition.gd" id="1_pp2n6"]
+
+[resource]
+script = ExtResource("1_pp2n6")
+command_id = &"vis"
+display_name = "Vis"
+gloss = "Force"
+description = "Manifests mana as a destructive magical force."
+discipline = &"arcane"
+metadata/_custom_type_script = "uid://dvr4sg6fjkrqg"

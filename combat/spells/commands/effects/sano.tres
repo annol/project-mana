@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CommandDefinition" format=3 uid="uid://bmh4yqgow6gfq"]
+
+[ext_resource type="Script" uid="uid://dvr4sg6fjkrqg" path="res://combat/spells/commands/command_definition.gd" id="1_q1nff"]
+
+[resource]
+script = ExtResource("1_q1nff")
+command_id = &"sano"
+display_name = "Sano"
+gloss = "Heal"
+description = "Channels mana to restore lost vitality."
+discipline = &"restoration"
+minimum_knowledge = 3
+metadata/_custom_type_script = "uid://dvr4sg6fjkrqg"
