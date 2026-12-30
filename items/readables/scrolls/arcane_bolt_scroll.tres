@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ReadableItemDefinition" format=3 uid="uid://cbac1cm3mwmsj"]
+
+[ext_resource type="Script" uid="uid://ciy2eximgh2up" path="res://items/definitions/readable_item_definition.gd" id="1_7abck"]
+
+[resource]
+script = ExtResource("1_7abck")
+reading_title = "Sagitta Vis"
+reading_text = "Mana is not created, but shaped.
+
+Through Sagitta, give it direction.
+Through Vis, give it force.
+Let your intent guide its passage.
+
+With these words, the practitioner may channel
+the energy within and manifest it as a bolt
+of concentrated arcane force."
+item_id = &"arcane_bolt_scroll"
+display_name = "Ancient Arcane Scroll"
+description = "A weathered scroll bearing unfamiliar magical inscriptions."
+item_type = 1
+metadata/_custom_type_script = "uid://ciy2eximgh2up"
