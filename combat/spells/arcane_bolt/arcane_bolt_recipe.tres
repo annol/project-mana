@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SpellRecipeDefinition" format=3 uid="uid://b1sug4qncvwrp"]
+
+[ext_resource type="Script" uid="uid://dvr4sg6fjkrqg" path="res://combat/spells/commands/command_definition.gd" id="1_hljaa"]
+[ext_resource type="Script" uid="uid://0ejfit7clv76" path="res://combat/spells/definitions/spell_recipe_definition.gd" id="2_e1svn"]
+[ext_resource type="Resource" uid="uid://beuh8mwju07tj" path="res://combat/spells/commands/forms/sagitta.tres" id="2_nv1u1"]
+[ext_resource type="Resource" uid="uid://bhbrlh8c3v726" path="res://combat/spells/commands/effects/vis.tres" id="3_2dt75"]
+
+[resource]
+script = ExtResource("2_e1svn")
+commands = Array[ExtResource("1_hljaa")]([ExtResource("2_nv1u1"), ExtResource("3_2dt75")])
+metadata/_custom_type_script = "uid://0ejfit7clv76"

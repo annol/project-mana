@@ -61,6 +61,14 @@ var minimum_mana: float = 0.0
 @export_range(0.0, 60.0, 0.01, "or_greater")
 var cooldown: float = 0.35
 
+# ============================================================
+# SPELL RECIPE
+# ============================================================
+
+@export_group("Recipe")
+
+## Arcane command sequence used to construct this spell.
+@export var recipe: SpellRecipeDefinition
 
 # ============================================================
 # SPELL EFFECT
@@ -76,7 +84,7 @@ var cooldown: float = 0.35
 # VALIDATION
 # ============================================================
 
-## Validates the spell and its configured effect.
+## Validates the spell, its recipe and configured effect.
 func is_configuration_valid() -> bool:
 	return (
 		spell_id != &""
@@ -84,6 +92,10 @@ func is_configuration_valid() -> bool:
 		and mana_cost >= 0.0
 		and minimum_mana >= 0.0
 		and cooldown >= 0.0
+		and (
+			recipe == null
+			or recipe.is_configuration_valid()
+		)
 		and is_instance_valid(effect)
 		and effect.is_configuration_valid()
 	)
