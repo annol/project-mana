@@ -15,6 +15,8 @@ class_name InventoryWindow
 ## Emitted when the player requests to close the inventory.
 signal close_requested
 
+## Emitted when the player requests to read an owned item.
+signal read_requested(entry_id: int)
 
 # ============================================================
 # NODE REFERENCES
@@ -24,7 +26,9 @@ signal close_requested
 @onready var capacity_label: Label = $Panel/Margin/Content/CapacityLabel
 @onready var item_list: ItemList = $Panel/Margin/Content/ItemList
 @onready var description: Label = $Panel/Margin/Content/Description
-
+@onready var read_button: Button = $Panel/Margin/Content/ReadButton
+@onready var reading_window: ReadingWindow = $ReadingWindow
+@onready var inventory_panel: PanelContainer = $Panel
 
 # ============================================================
 # RUNTIME STATE
@@ -49,6 +53,14 @@ func _ready() -> void:
 
 	close_button.pressed.connect(_on_close_pressed)
 	item_list.item_selected.connect(_on_item_selected)
+
+	read_button.pressed.connect(_on_read_pressed)
+
+	reading_window.back_requested.connect(
+		close_document
+	)
+
+	read_button.disabled = true
 
 	hide()
 
@@ -79,6 +91,8 @@ func configure(
 ## Preserves the selected runtime entry where possible.
 func refresh() -> void:
 	item_list.clear()
+
+	read_button.disabled = true
 
 	if not is_instance_valid(inventory):
 		capacity_label.text = "Inventory unavailable"
@@ -132,6 +146,7 @@ func refresh() -> void:
 
 ## Resolves the selected entry and displays its description.
 func _on_item_selected(index: int) -> void:
+	read_button.disabled = true
 	if not is_instance_valid(inventory):
 		return
 
@@ -150,6 +165,9 @@ func _on_item_selected(index: int) -> void:
 		entry.definition.description
 	]
 
+	read_button.disabled = not (
+		entry.definition is ReadableItemDefinition
+	)
 
 # ============================================================
 # WINDOW CONTROLS
@@ -158,3 +176,26 @@ func _on_item_selected(index: int) -> void:
 ## Requests closure through the parent HUD.
 func _on_close_pressed() -> void:
 	close_requested.emit()
+
+# ============================================================
+# DOCUMENT READING
+# ============================================================
+
+## Requests reading of the currently selected item.
+func _on_read_pressed() -> void:
+	if not read_button.disabled:
+		read_requested.emit(selected_entry_id)
+
+## Displays a readable document instead of the inventory list.
+func show_document(document: ReadableItemDefinition) -> void:
+	inventory_panel.hide()
+	reading_window.display_document(document)
+
+## Returns from the document to the inventory list.
+func close_document() -> void:
+	reading_window.hide()
+	inventory_panel.show()
+
+## Determines whether the document viewer is currently open.
+func is_reading() -> bool:
+	return reading_window.visible

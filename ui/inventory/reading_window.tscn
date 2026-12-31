@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://c563kjju2byqf"]
+
+[ext_resource type="Script" uid="uid://dmf1schuxrg0n" path="res://ui/inventory/reading_window.gd" id="1_h6qes"]
+
+[node name="ReadingWindow" type="PanelContainer" unique_id=1759304117]
+custom_minimum_size = Vector2(620, 420)
+script = ExtResource("1_h6qes")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=2337041]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="Margin" unique_id=1112268792]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ReadingTitle" type="RichTextLabel" parent="Margin/Content" unique_id=1732252619]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 26
+bbcode_enabled = true
+scroll_active = false
+
+[node name="ReadingBody" type="RichTextLabel" parent="Margin/Content" unique_id=110854106]
+custom_minimum_size = Vector2(0, 280)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 18
+bbcode_enabled = true
+
+[node name="BackButton" type="Button" parent="Margin/Content" unique_id=705353856]
+layout_mode = 2
+text = "Back to Inventory"

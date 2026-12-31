@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d3bx2xisirqvg"]
 
 [ext_resource type="Script" uid="uid://djexnvbg28keq" path="res://ui/inventory/inventory_window.gd" id="1_q8jrc"]
+[ext_resource type="PackedScene" uid="uid://c563kjju2byqf" path="res://ui/inventory/reading_window.tscn" id="2_7aaxt"]
 
 [node name="InventoryWindow" type="CenterContainer" unique_id=673864508]
 custom_minimum_size = Vector2(620, 420)
@@ -53,3 +54,10 @@ custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "Select an item to view its description."
 autowrap_mode = 3
+
+[node name="ReadButton" type="Button" parent="Panel/Margin/Content" unique_id=99626250]
+layout_mode = 2
+text = "Read"
+
+[node name="ReadingWindow" parent="." unique_id=1759304117 instance=ExtResource("2_7aaxt")]
+layout_mode = 2

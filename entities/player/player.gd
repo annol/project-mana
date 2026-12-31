@@ -285,6 +285,19 @@ func print_inventory() -> void:
 
 	print("========================\n")
 
+## Reads an owned inventory item and applies its
+## configured magical knowledge rewards.
+func read_inventory_item(entry_id: int) -> bool:
+	if not components_ready or is_dead:
+		return false
+
+	return ItemReadingService.read_item(
+		inventory_component,
+		entry_id,
+		command_knowledge_component,
+		spellbook_component
+	)
+
 # ============================================================
 # MAGICAL PROGRESSION
 # ============================================================

@@ -30,6 +30,10 @@ func _ready() -> void:
 
 		player.died.connect(_on_inventory_player_died)
 
+	inventory_window.read_requested.connect(
+		_on_inventory_read_requested
+	)
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		return
@@ -65,6 +69,8 @@ func set_inventory_open(open: bool) -> void:
 
 	if open:
 		inventory_window.refresh()
+	else:
+		inventory_window.close_document()
 
 
 ## Handles the inventory window's Close button.
@@ -89,5 +95,34 @@ func _input(event: InputEvent) -> void:
 
 	elif inventory_window.visible \
 	and event.is_action_pressed("ui_cancel"):
-		set_inventory_open(false)
+		if inventory_window.is_reading():
+			inventory_window.close_document()
+		else:
+			set_inventory_open(false)
+
 		get_viewport().set_input_as_handled()
+
+## Reads the requested inventory entry and opens
+## its document viewer.
+func _on_inventory_read_requested(entry_id: int) -> void:
+	if not is_instance_valid(player) or player.is_dead:
+		return
+
+	if not inventory_window.visible:
+		return
+
+	var entry: InventoryEntry = (
+		player.inventory_component.get_entry(entry_id)
+	)
+
+	if not is_instance_valid(entry):
+		return
+
+	var document := entry.definition as ReadableItemDefinition
+
+	if not is_instance_valid(document):
+		return
+
+	if player.read_inventory_item(entry_id):
+		inventory_window.show_document(document)
+		

@@ -1,6 +1,23 @@
 [gd_resource type="Resource" script_class="ReadableItemDefinition" format=3 uid="uid://cbac1cm3mwmsj"]
 
 [ext_resource type="Script" uid="uid://ciy2eximgh2up" path="res://items/definitions/readable_item_definition.gd" id="1_7abck"]
+[ext_resource type="Script" uid="uid://cti715key0nmk" path="res://combat/spells/definitions/spell_definition.gd" id="1_gthcc"]
+[ext_resource type="Resource" uid="uid://bkc5cq1jtyiay" path="res://combat/spells/arcane_bolt/arcane_bolt.tres" id="2_vovl0"]
+[ext_resource type="Script" uid="uid://ce0otfxypk1ew" path="res://combat/spells/commands/command_knowledge_reward.gd" id="3_d386c"]
+[ext_resource type="Resource" uid="uid://beuh8mwju07tj" path="res://combat/spells/commands/forms/sagitta.tres" id="4_2ox85"]
+[ext_resource type="Resource" uid="uid://bhbrlh8c3v726" path="res://combat/spells/commands/effects/vis.tres" id="5_eueuh"]
+
+[sub_resource type="Resource" id="Resource_q8jrc"]
+script = ExtResource("3_d386c")
+command = ExtResource("4_2ox85")
+knowledge_gain = 1
+metadata/_custom_type_script = "uid://ce0otfxypk1ew"
+
+[sub_resource type="Resource" id="Resource_7aaxt"]
+script = ExtResource("3_d386c")
+command = ExtResource("5_eueuh")
+knowledge_gain = 1
+metadata/_custom_type_script = "uid://ce0otfxypk1ew"
 
 [resource]
 script = ExtResource("1_7abck")
@@ -14,6 +31,8 @@ Let your intent guide its passage.
 With these words, the practitioner may channel
 the energy within and manifest it as a bolt
 of concentrated arcane force."
+knowledge_rewards = Array[ExtResource("3_d386c")]([SubResource("Resource_q8jrc"), SubResource("Resource_7aaxt")])
+discovered_spells = Array[ExtResource("1_gthcc")]([ExtResource("2_vovl0")])
 item_id = &"arcane_bolt_scroll"
 display_name = "Ancient Arcane Scroll"
 description = "A weathered scroll bearing unfamiliar magical inscriptions."
