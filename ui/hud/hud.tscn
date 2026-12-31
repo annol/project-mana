@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://cctkru0uiqqtj" path="res://ui/spells/spell_bar.gd" id="3_w75iv"]
 [ext_resource type="PackedScene" uid="uid://d3k64604elap8" path="res://ui/spells/spell_slot.tscn" id="4_imuuq"]
 [ext_resource type="PackedScene" uid="uid://d3bx2xisirqvg" path="res://ui/inventory/inventory_window.tscn" id="5_imuuq"]
+[ext_resource type="PackedScene" uid="uid://bj17atbslwane" path="res://ui/grimoire/grimoire_window.tscn" id="6_kwc50"]
+[ext_resource type="Script" uid="uid://cq7fxldexjnyl" path="res://ui/grimoire/grimoire_window.gd" id="7_o2lis"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ioo17"]
 bg_color = Color(0.20392157, 0.10980392, 0.13725491, 1)
@@ -179,3 +181,6 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="InventoryWindow" parent="." unique_id=673864508 instance=ExtResource("5_imuuq")]
+
+[node name="GrimoireWindow" parent="." unique_id=1770963907 instance=ExtResource("6_kwc50")]
+script = ExtResource("7_o2lis")

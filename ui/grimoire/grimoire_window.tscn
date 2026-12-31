@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://bj17atbslwane"]
+
+[node name="GrimoireWindow" type="CenterContainer" unique_id=1770963907]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1289515563]
+custom_minimum_size = Vector2(850, 550)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1683716278]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Panel/Margin" unique_id=2001148288]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/Content" unique_id=842560377]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Margin/Content/Header" unique_id=400119297]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Grimoire"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/Content/Header" unique_id=1054004952]
+layout_mode = 2
+text = "Close"
+
+[node name="AttunementLabel" type="Label" parent="Panel/Margin/Content" unique_id=925474788]
+layout_mode = 2
+text = "Attunement: 0"
+
+[node name="Tabs" type="TabContainer" parent="Panel/Margin/Content" unique_id=908364385]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Spells" type="HBoxContainer" parent="Panel/Margin/Content/Tabs" unique_id=1317659431]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="SpellList" type="ItemList" parent="Panel/Margin/Content/Tabs/Spells" unique_id=1034937452]
+custom_minimum_size = Vector2(250, 380)
+layout_mode = 2
+
+[node name="SpellDetails" type="RichTextLabel" parent="Panel/Margin/Content/Tabs/Spells" unique_id=2082673317]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Commands" type="HBoxContainer" parent="Panel/Margin/Content/Tabs" unique_id=1978225775]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="CommandList" type="ItemList" parent="Panel/Margin/Content/Tabs/Commands" unique_id=1233866658]
+custom_minimum_size = Vector2(250, 380)
+layout_mode = 2
+
+[node name="CommandDetails" type="RichTextLabel" parent="Panel/Margin/Content/Tabs/Commands" unique_id=576393769]
+layout_mode = 2
+size_flags_horizontal = 3

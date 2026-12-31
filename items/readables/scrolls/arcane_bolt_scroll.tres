@@ -31,6 +31,7 @@ Let your intent guide its passage.
 With these words, the practitioner may channel
 the energy within and manifest it as a bolt
 of concentrated arcane force."
+consume_on_read = true
 knowledge_rewards = Array[ExtResource("3_d386c")]([SubResource("Resource_q8jrc"), SubResource("Resource_7aaxt")])
 discovered_spells = Array[ExtResource("1_gthcc")]([ExtResource("2_vovl0")])
 item_id = &"arcane_bolt_scroll"

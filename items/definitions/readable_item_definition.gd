@@ -20,6 +20,10 @@ class_name ReadableItemDefinition
 ## Written content presented to the player.
 @export_multiline var reading_text: String = ""
 
+## Whether the physical document is consumed after
+## its contents have been successfully recorded.
+@export var consume_on_read: bool = false
+
 # ============================================================
 # MAGICAL KNOWLEDGE
 # ============================================================

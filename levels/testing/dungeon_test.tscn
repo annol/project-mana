@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ds8aa7veb1jhb" path="res://environment/walls/wall.tscn" id="1_id7me"]
 [ext_resource type="PackedScene" uid="uid://daiytn0ba1utr" path="res://environment/walls/nullstone_wall.tscn" id="2_6c1et"]
 [ext_resource type="PackedScene" uid="uid://bsopc375rqrrp" path="res://entities/player/player.tscn" id="3_aek4q"]
+[ext_resource type="Script" uid="uid://cti715key0nmk" path="res://combat/spells/definitions/spell_definition.gd" id="4_3b2ch"]
 [ext_resource type="Script" uid="uid://bo6q2dgbp63ts" path="res://systems/camera/game_camera.gd" id="4_ywkby"]
 [ext_resource type="PackedScene" uid="uid://bt76shvpkjc8h" path="res://entities/training_dummy/training_dummy.tscn" id="5_41mcy"]
 [ext_resource type="PackedScene" uid="uid://3ux23dwdq014" path="res://entities/enemies/hollow/hollow.tscn" id="5_p363v"]
@@ -254,6 +255,12 @@ shape = SubResource("BoxShape3D_uxguf")
 [node name="Player" parent="." unique_id=1512077759 instance=ExtResource("3_aek4q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20)
 
+[node name="SpellbookComponent" parent="Player" index="8" unique_id=708190631]
+starting_spells = Array[ExtResource("4_3b2ch")]([])
+
+[node name="SpellSlotsComponent" parent="Player" index="9" unique_id=2043466265]
+starting_spell_ids = Array[ExtResource("4_3b2ch")]([])
+
 [node name="Enemies" type="Node3D" parent="." unique_id=890179434]
 
 [node name="Hollow" parent="Enemies" unique_id=745113003 node_paths=PackedStringArray("player", "patrol_route") instance=ExtResource("5_p363v")]
@@ -371,6 +378,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8692865, 0, -18.08387)
 
 [node name="BackgroundMusic" type="AudioStreamPlayer3D" parent="." unique_id=1174207582]
 stream = ExtResource("15_2o2ec")
+attenuation_model = 3
 autoplay = true
 
 [node name="WorldItems" type="Node3D" parent="." unique_id=1733237829]
@@ -387,3 +395,4 @@ item_definition = ExtResource("17_3b2ch")
 [editable path="NavigationRegion/Pillars/PillarNE"]
 [editable path="NavigationRegion/Pillars/PillarSW"]
 [editable path="NavigationRegion/Pillars/PillarSE"]
+[editable path="Player"]

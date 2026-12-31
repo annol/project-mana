@@ -13,11 +13,12 @@ class_name ItemReadingService
 # ITEM READING
 # ============================================================
 
-## Reads an owned inventory entry and applies its
-## configured spell discoveries and knowledge rewards.
+## Processes the gameplay consequences of reading
+## an owned inventory item.
 ##
-## Returns true if the item can be read successfully,
-## including subsequent readings of a known document.
+## Documents may optionally be consumed after reading.
+## Knowledge sources prevent repeated readings from
+## granting unlimited magical knowledge.
 static func read_item(
 	inventory: InventoryComponent,
 	entry_id: int,
@@ -69,5 +70,11 @@ static func read_item(
 			source_id,
 			reward.knowledge_gain
 		)
+
+	# Consume one physical copy after successfully
+	# processing its contents.
+	if readable.consume_on_read:
+		if not inventory.remove_item(entry_id, 1):
+			return false
 
 	return true

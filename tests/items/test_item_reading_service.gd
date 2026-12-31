@@ -106,21 +106,21 @@ func _initialize() -> void:
 	)
 
 	check(
-		inventory.has_item(&"arcane_bolt_scroll"),
-		"Reading does not consume the scroll"
+		not inventory.has_item(&"arcane_bolt_scroll"),
+		"Reading consumes the scroll"
 	)
 
 	check(
-		ItemReadingService.read_item(
+		not ItemReadingService.read_item(
 			inventory, entry_id, knowledge, spellbook
 		),
-		"Known scroll can be reread"
+		"Consumed scroll cannot be reread"
 	)
 
 	check(
 		knowledge.get_knowledge_level(&"sagitta") == 1
 		and knowledge.get_knowledge_level(&"vis") == 1,
-		"Repeated reading grants no additional knowledge"
+		"Attempted rereading grants no additional knowledge"
 	)
 
 	check(
@@ -128,13 +128,18 @@ func _initialize() -> void:
 		"Second physical scroll collected"
 	)
 
-	var second_entry_id := inventory.get_entries()[1].entry_id
+	var second_entry_id := inventory.get_entries()[0].entry_id
 
 	check(
 		ItemReadingService.read_item(
 			inventory, second_entry_id, knowledge, spellbook
 		),
 		"Second physical scroll can be read"
+	)
+
+	check(
+		not inventory.has_item(&"arcane_bolt_scroll"),
+		"Duplicate physical scroll is also consumed"
 	)
 
 	check(
@@ -161,7 +166,7 @@ func _initialize() -> void:
 		"Ordinary readable document accepted"
 	)
 
-	var letter_id := inventory.get_entries()[2].entry_id
+	var letter_id := inventory.get_entries()[0].entry_id
 
 	check(
 		ItemReadingService.read_item(
@@ -174,6 +179,18 @@ func _initialize() -> void:
 		spellbook.get_spell_count() == 1
 		and knowledge.get_discovered_count() == 2,
 		"Ordinary letter grants no magical progression"
+	)
+
+	check(
+		inventory.has_item(&"test_letter"),
+		"Ordinary document retained after reading"
+	)
+
+	check(
+		ItemReadingService.read_item(
+			inventory, letter_id, knowledge, spellbook
+		),
+		"Non-consumable document can be reread"
 	)
 
 	inventory.free()

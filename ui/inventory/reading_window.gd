@@ -20,7 +20,7 @@ signal back_requested
 @onready var reading_title: RichTextLabel = $Margin/Content/ReadingTitle
 @onready var reading_body: RichTextLabel = $Margin/Content/ReadingBody
 @onready var back_button: Button = $Margin/Content/BackButton
-
+@onready var reading_status: Label = $Margin/Content/ReadingStatus
 
 # ============================================================
 # INITIALISATION
@@ -51,6 +51,17 @@ func display_document(document: ReadableItemDefinition) -> void:
 	)
 
 	reading_body.scroll_to_line(0)
+
+	reading_status.visible = document.consume_on_read
+
+	if document.consume_on_read:
+		if not document.knowledge_rewards.is_empty() \
+		or not document.discovered_spells.is_empty():
+			reading_status.text = (
+				"Grimoire updated — Scroll consumed"
+			)
+		else:
+			reading_status.text = "Document consumed"
 
 	show()
 
